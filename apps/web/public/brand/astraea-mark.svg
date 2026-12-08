@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 164 164" role="img" aria-label="Astraea">
+  <defs>
+    <linearGradient id="g" x1="0" y1="160" x2="160" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1B2A8C"/><stop offset="0.38" stop-color="#3350F2"/>
+      <stop offset="0.56" stop-color="#6E7CF4"/><stop offset="0.7" stop-color="#D8B27E"/><stop offset="1" stop-color="#F7C04F"/></linearGradient>
+    <linearGradient id="pr" x1="120" y1="0" x2="160" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3350F2"/><stop offset="1" stop-color="#9C94E6"/></linearGradient>
+    <radialGradient id="glow" cx="80" cy="62" r="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g>
+    <path d="M20.00 62.00 L0.40 108.00 L3.20 108.00 L20.00 67.00 L36.80 108.00 L39.60 108.00 Z M140.00 62.00 L120.40 108.00 L123.20 108.00 L140.00 67.00 L156.80 108.00 L159.60 108.00 Z" fill="url(#g)"/>
+    <path d="M0.00 108.00 L40.00 108.00 C38.00 121.00 2.00 121.00 0.00 108.00 Z" fill="#22339E"/>
+    <path d="M120.00 108.00 L160.00 108.00 C158.00 121.00 122.00 121.00 120.00 108.00 Z" fill="url(#pr)"/>
+    <path d="M14 59.8 L146 59.8 L146 64.2 L14 64.2 Z M146.00 59.80 q6.00 -1 7.00 -6 l2.60 0.6 q-1.00 6.6 -9.60 8.4 Z M14.00 59.80 q-6.00 -1 -7.00 -6 l-2.60 0.6 q1.00 6.6 9.60 8.4 Z" fill="url(#g)"/>
+    <path d="M76.00 72 L84.00 72 C84.50 120 85.00 132 89.00 140 C96.00 142 106.00 142 110.00 147 L50.00 147 C54.00 142 64.00 142 71.00 140 C75.00 132 75.50 120 76.00 72 Z" fill="url(#g)"/>
+    <path d="M80.00 0.00 L84.78 50.45 L108.28 33.72 L91.55 57.22 L116.00 62.00 L91.55 66.78 L108.28 90.28 L84.78 73.55 L80.00 92.00 L75.22 73.55 L51.72 90.28 L68.45 66.78 L44.00 62.00 L68.45 57.22 L51.72 33.72 L75.22 50.45 Z" fill="url(#g)"/>
+    <circle cx="80" cy="62" r="26" fill="url(#glow)" opacity="0.6"/>
+    <path d="M80.00 36.00 L81.61 58.12 L90.61 51.39 L83.88 60.39 L94.00 62.00 L83.88 63.61 L90.61 72.61 L81.61 65.88 L80.00 76.00 L78.39 65.88 L69.39 72.61 L76.12 63.61 L66.00 62.00 L76.12 60.39 L69.39 51.39 L78.39 58.12 Z" fill="#FFFFFF"/>
+  </g>
+</svg>

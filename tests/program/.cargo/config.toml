@@ -1,0 +1,9 @@
+# litesvm 0.18 (agave 4.3) declares MSRV 1.97.1 but builds on 1.96 (tests/program/rust-toolchain.toml);
+# the program workspace itself stays on the repo toolchain (1.89).
+# Run with: cargo t   (= cargo test --ignore-rust-version)
+[alias]
+t = "test --ignore-rust-version"
+
+[build]
+# Keep build output in the repo's (gitignored) target dir, outside the vitest `tests/**` glob.
+target-dir = "../../target/program-tests"

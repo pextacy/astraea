@@ -1,0 +1,35 @@
+[package]
+name = "astraea"
+version = "0.1.0"
+description = "Astraea: perps venue with a public, priced and hedgeable ADL ledger"
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "astraea"
+
+[features]
+# `mock-oracle` compiles in the devnet mock oracle (init_mock_oracle / set_mock_price and
+# Market.oracle_mode == Mock). Devnet-only project, so it is on by default; build a
+# Pyth-only binary with `anchor build -- --no-default-features`.
+default = ["mock-oracle"]
+mock-oracle = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = { version = "1.2.2", features = ["init-if-needed"] }
+anchor-spl = "1.2.2"
+pyth-solana-receiver-sdk = "2.0.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[dev-dependencies]
+serde_json = "1"

@@ -1,0 +1,132 @@
+{
+  "name": "cascade-thin-winners",
+  "description": "Synthetic ETH-PERP crash where the profitable shorts hold far less PnL than the longs' bad debt, so every rule ends with a socialized loss. Shows conservation (taken + socialized == shortfall) and how much of the loss the earlier Astraea surcharge avoids.",
+  "symbol": "ETH-PERP",
+  "insuranceBalance": "0",
+  "mmBaseBps": "500",
+  "positions": [
+    {
+      "key": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+      "side": "LONG",
+      "size": "100000000",
+      "entryPrice": "3000000000",
+      "margin": "30000000000"
+    },
+    {
+      "key": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+      "side": "LONG",
+      "size": "50000000",
+      "entryPrice": "2990000000",
+      "margin": "12707500000"
+    },
+    {
+      "key": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+      "side": "LONG",
+      "size": "60000000",
+      "entryPrice": "2990000000",
+      "margin": "16146000000"
+    },
+    {
+      "key": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+      "side": "LONG",
+      "size": "80000000",
+      "entryPrice": "2980000000",
+      "margin": "28608000000"
+    },
+    {
+      "key": "d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3",
+      "side": "LONG",
+      "size": "40000000",
+      "entryPrice": "3000000000",
+      "margin": "24000000000"
+    },
+    {
+      "key": "e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0",
+      "side": "SHORT",
+      "size": "10000000",
+      "entryPrice": "3010000000",
+      "margin": "4515000000"
+    },
+    {
+      "key": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "side": "SHORT",
+      "size": "5000000",
+      "entryPrice": "3000000000",
+      "margin": "1200000000"
+    },
+    {
+      "key": "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
+      "side": "SHORT",
+      "size": "20000000",
+      "entryPrice": "2995000000",
+      "margin": "14975000000"
+    }
+  ],
+  "steps": [
+    {
+      "t": "0",
+      "price": "3000000000",
+      "prob": "20000"
+    },
+    {
+      "t": "300",
+      "price": "2995000000",
+      "prob": "30000"
+    },
+    {
+      "t": "600",
+      "price": "2985000000",
+      "prob": "50000"
+    },
+    {
+      "t": "900",
+      "price": "2975000000",
+      "prob": "90000"
+    },
+    {
+      "t": "1200",
+      "price": "2960000000",
+      "prob": "150000"
+    },
+    {
+      "t": "1500",
+      "price": "2950000000",
+      "prob": "240000"
+    },
+    {
+      "t": "1800",
+      "price": "2940000000",
+      "prob": "340000"
+    },
+    {
+      "t": "2100",
+      "price": "2925000000",
+      "prob": "450000"
+    },
+    {
+      "t": "2400",
+      "price": "2910000000",
+      "prob": "550000"
+    },
+    {
+      "t": "2700",
+      "price": "2900000000",
+      "prob": "650000"
+    },
+    {
+      "t": "3000",
+      "price": "2600000000",
+      "prob": "800000"
+    },
+    {
+      "t": "3300",
+      "price": "2450000000",
+      "prob": "900000"
+    },
+    {
+      "t": "3600",
+      "price": "2500000000",
+      "prob": "880000"
+    }
+  ]
+}

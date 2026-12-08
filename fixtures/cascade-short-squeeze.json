@@ -1,0 +1,151 @@
+{
+  "name": "cascade-short-squeeze",
+  "description": "Synthetic BTC-PERP short squeeze with an empty insurance fund: a 50 min grind from 60,000 to 62,000 while the implied ADL probability climbs from 1% to 55%, then a gap to 68,000. Bankrupt shorts are deleveraged against longs that range from a 5x whale to an 18x minnow.",
+  "symbol": "BTC-PERP",
+  "insuranceBalance": "0",
+  "mmBaseBps": "500",
+  "positions": [
+    {
+      "key": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+      "side": "SHORT",
+      "size": "3000000",
+      "entryPrice": "60500000000",
+      "margin": "17242500000"
+    },
+    {
+      "key": "b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4",
+      "side": "SHORT",
+      "size": "4000000",
+      "entryPrice": "60200000000",
+      "margin": "24080000000"
+    },
+    {
+      "key": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "side": "SHORT",
+      "size": "1500000",
+      "entryPrice": "60000000000",
+      "margin": "8100000000"
+    },
+    {
+      "key": "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0",
+      "side": "SHORT",
+      "size": "2000000",
+      "entryPrice": "60000000000",
+      "margin": "9600000000"
+    },
+    {
+      "key": "b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3",
+      "side": "SHORT",
+      "size": "5000000",
+      "entryPrice": "61000000000",
+      "margin": "36600000000"
+    },
+    {
+      "key": "b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5",
+      "side": "SHORT",
+      "size": "2000000",
+      "entryPrice": "59800000000",
+      "margin": "17940000000"
+    },
+    {
+      "key": "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0",
+      "side": "LONG",
+      "size": "10000000",
+      "entryPrice": "58000000000",
+      "margin": "116000000000"
+    },
+    {
+      "key": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "side": "LONG",
+      "size": "500000",
+      "entryPrice": "60000000000",
+      "margin": "1650000000"
+    },
+    {
+      "key": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+      "side": "LONG",
+      "size": "3000000",
+      "entryPrice": "59500000000",
+      "margin": "17850000000"
+    },
+    {
+      "key": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "side": "LONG",
+      "size": "1000000",
+      "entryPrice": "61000000000",
+      "margin": "4270000000"
+    }
+  ],
+  "steps": [
+    {
+      "t": "0",
+      "price": "60000000000",
+      "prob": "10000"
+    },
+    {
+      "t": "300",
+      "price": "60100000000",
+      "prob": "20000"
+    },
+    {
+      "t": "600",
+      "price": "60250000000",
+      "prob": "40000"
+    },
+    {
+      "t": "900",
+      "price": "60400000000",
+      "prob": "80000"
+    },
+    {
+      "t": "1200",
+      "price": "60600000000",
+      "prob": "140000"
+    },
+    {
+      "t": "1500",
+      "price": "60800000000",
+      "prob": "220000"
+    },
+    {
+      "t": "1800",
+      "price": "61000000000",
+      "prob": "300000"
+    },
+    {
+      "t": "2100",
+      "price": "61300000000",
+      "prob": "380000"
+    },
+    {
+      "t": "2400",
+      "price": "61600000000",
+      "prob": "460000"
+    },
+    {
+      "t": "2700",
+      "price": "62000000000",
+      "prob": "550000"
+    },
+    {
+      "t": "3000",
+      "price": "68000000000",
+      "prob": "750000"
+    },
+    {
+      "t": "3300",
+      "price": "70000000000",
+      "prob": "850000"
+    },
+    {
+      "t": "3600",
+      "price": "71500000000",
+      "prob": "900000"
+    },
+    {
+      "t": "3900",
+      "price": "69000000000",
+      "prob": "800000"
+    }
+  ]
+}

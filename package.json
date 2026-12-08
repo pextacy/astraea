@@ -1,0 +1,74 @@
+{
+  "name": "astraea",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/* --filter ./apps/* run build",
+    "build:core": "pnpm --filter @astraea/core build",
+    "test": "vitest run tests/",
+    "typecheck": "pnpm -r run typecheck && tsc -p tsconfig.json",
+    "keeper": "pnpm --filter @astraea/keeper start",
+    "web": "pnpm --filter @astraea/web dev",
+    "script": "tsx",
+    "create-usdc": "tsx scripts/create-usdc.ts",
+    "faucet": "tsx scripts/faucet.ts",
+    "init-markets": "tsx scripts/init-markets.ts",
+    "predemo-cascade": "pnpm build:core",
+    "demo-cascade": "tsx scripts/demo-cascade.ts",
+    "preopen-window": "pnpm build:core",
+    "open-window": "tsx scripts/open-window.ts",
+    "golden": "tsx scripts/gen-golden.ts",
+    "golden:check": "tsx scripts/gen-golden.ts --check",
+    "test:rust": "cargo test -p astraea",
+    "smoke-devnet": "tsx scripts/smoke-devnet.ts",
+    "prebootstrap-devnet": "pnpm build:core && anchor build",
+    "bootstrap-devnet": "tsx scripts/bootstrap-devnet.ts",
+    "prestatus": "pnpm build:core",
+    "status": "tsx scripts/status.ts",
+    "prepositions": "pnpm build:core",
+    "positions": "tsx scripts/positions.ts",
+    "prewindows": "pnpm build:core",
+    "windows": "tsx scripts/windows.ts",
+    "preadl-events": "pnpm build:core",
+    "adl-events": "tsx scripts/adl-events.ts",
+    "preflight": "tsx scripts/preflight.ts",
+    "prewallet": "pnpm build:core",
+    "wallet": "tsx scripts/wallet.ts",
+    "presnapshot": "pnpm build:core",
+    "snapshot": "tsx scripts/snapshot.ts",
+    "prefunding": "pnpm build:core",
+    "funding": "tsx scripts/funding.ts",
+    "preinsurance": "pnpm build:core",
+    "insurance": "tsx scripts/insurance.ts",
+    "prereplay": "pnpm build:core",
+    "replay": "tsx scripts/replay-cli.ts",
+    "preadl-sim": "pnpm build:core",
+    "adl-sim": "tsx scripts/adl-sim.ts",
+    "prehealth": "pnpm build:core",
+    "health": "tsx scripts/health.ts",
+    "help-cli": "tsx scripts/help.ts"
+  },
+  "devDependencies": {
+    "@astraea/core": "workspace:*",
+    "@coral-xyz/anchor": "^0.32.1",
+    "@solana/spl-token": "^0.4.13",
+    "@solana/web3.js": "^1.98.4",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ],
+    "overrides": {
+      "jito-ts>@solana/web3.js": "^1.98.4"
+    }
+  }
+}

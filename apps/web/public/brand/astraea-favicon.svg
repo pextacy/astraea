@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Astraea">
+  <defs><linearGradient id="g" x1="4" y1="62" x2="60" y2="4" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#1B2A8C"/><stop offset="0.42" stop-color="#3350F2"/><stop offset="0.6" stop-color="#6E7CF4"/><stop offset="0.76" stop-color="#D8B27E"/><stop offset="1" stop-color="#F7C04F"/></linearGradient></defs>
+  <path d="M32.00 3.00 L36.02 24.30 L46.85 19.15 L41.70 29.98 L59.00 34.00 L41.70 38.02 L46.85 48.85 L36.02 43.70 L32.00 61.00 L27.98 43.70 L17.15 48.85 L22.30 38.02 L5.00 34.00 L22.30 29.98 L17.15 19.15 L27.98 24.30 Z" fill="url(#g)"/>
+  <path d="M32.00 22.00 L33.30 30.86 L37.30 28.70 L35.14 32.70 L41.00 34.00 L35.14 35.30 L37.30 39.30 L33.30 37.14 L32.00 43.00 L30.70 37.14 L26.70 39.30 L28.86 35.30 L23.00 34.00 L28.86 32.70 L26.70 28.70 L30.70 30.86 Z" fill="#FFFFFF"/>
+</svg>

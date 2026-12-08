@@ -1,0 +1,4629 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/gen-golden.ts (expected values from packages/core, cross-checked against independent references)",
+  "description": "Risk engine and pm-AMM implied probability (math::risk / packages/core/src/risk.ts), PLAN 4.6. normCdf1e6 / pmYesProbability1e6 are bit-exact core outputs; they were additionally checked to be within 3e-6 of the exact normal CDF.",
+  "encoding": "Integers are base-10 strings; array indices are numbers; expected null = Rust None / TS FixedPointError or null. Side LONG|SHORT, AdlRule QUEUE|PRO_RATA_RISK, keys = 64 lowercase hex chars of the pubkey bytes.",
+  "scales": {
+    "price": "1000000",
+    "quote": "1000000",
+    "base": "1000000",
+    "probability": "1000000",
+    "bps": "10000",
+    "funding": "1000000",
+    "i80f48One": "281474976710656"
+  },
+  "rustFns": {
+    "twap": "math::risk::twap(&[TwapSample], now: i64, window_secs: i64) -> Option<u64>; samples = [{ts, prob}] chronological",
+    "twapCoversWindow": "math::risk::twap_covers_window(&[TwapSample], now: i64, window_secs: i64) -> bool",
+    "addonTwap": "math::risk::addon_twap(&[TwapSample], now: i64, window_secs: i64) -> Option<u64> (twap only if the window is fully covered)",
+    "targetAddonBps": "math::risk::target_addon_bps(p_twap, p0, addon_max_bps) -> u64",
+    "stepAddon": "math::risk::step_addon(current_bps, target_bps, max_step_bps) -> u64",
+    "canStep": "math::risk::can_step(last_update_ts: i64, now: i64, step_secs: i64) -> bool",
+    "insuranceFeeShareBps": "math::risk::insurance_fee_share_bps(p_twap, p0, fee_base_bps, fee_max_bps) -> u64",
+    "normCdf1e6": "math::risk::norm_cdf_1e6(z_1e6: i64) -> u64",
+    "pmYesProbability1e6": "math::risk::pm_yes_probability_1e6(l_zero: u128, reserve_yes: u128, reserve_no: u128, end_ts: i64, last_accrual_ts: i64) -> Option<u64>",
+    "i80f48ToProb1e6": "math::risk::i80f48_to_prob_1e6(raw: u128) -> Option<u64>",
+    "addonSchedules": "composite (update_risk_addon semantics, see `addonScheduleRules`)"
+  },
+  "pendingParity": [],
+  "addonSchedules": [
+    {
+      "name": "ramp-up-to-target",
+      "note": "p jumps to 51% (target 150); one +25 step per 300 s",
+      "params": {
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "maxStepBps": "25",
+        "stepSecs": "300",
+        "mmBaseBps": "500",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "twapWindowSecs": "1800"
+      },
+      "initial": {
+        "addonBps": "0",
+        "lastUpdateTs": "0",
+        "feeShareBps": "2000"
+      },
+      "ticks": [
+        {
+          "ts": "1000",
+          "pTwap": "510000"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "510000"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "510000"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "510000"
+        },
+        {
+          "ts": "2200",
+          "pTwap": "510000"
+        },
+        {
+          "ts": "2500",
+          "pTwap": "510000"
+        },
+        {
+          "ts": "2800",
+          "pTwap": "510000"
+        },
+        {
+          "ts": "3100",
+          "pTwap": "510000"
+        },
+        {
+          "ts": "3400",
+          "pTwap": "510000"
+        }
+      ],
+      "expected": [
+        {
+          "ts": "1000",
+          "pTwap": "510000",
+          "stepped": true,
+          "targetBps": "150",
+          "addonBps": "25",
+          "mmBps": "525",
+          "feeShareBps": "3500",
+          "lastUpdateTs": "1000"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "510000",
+          "stepped": true,
+          "targetBps": "150",
+          "addonBps": "50",
+          "mmBps": "550",
+          "feeShareBps": "3500",
+          "lastUpdateTs": "1300"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "510000",
+          "stepped": true,
+          "targetBps": "150",
+          "addonBps": "75",
+          "mmBps": "575",
+          "feeShareBps": "3500",
+          "lastUpdateTs": "1600"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "510000",
+          "stepped": true,
+          "targetBps": "150",
+          "addonBps": "100",
+          "mmBps": "600",
+          "feeShareBps": "3500",
+          "lastUpdateTs": "1900"
+        },
+        {
+          "ts": "2200",
+          "pTwap": "510000",
+          "stepped": true,
+          "targetBps": "150",
+          "addonBps": "125",
+          "mmBps": "625",
+          "feeShareBps": "3500",
+          "lastUpdateTs": "2200"
+        },
+        {
+          "ts": "2500",
+          "pTwap": "510000",
+          "stepped": true,
+          "targetBps": "150",
+          "addonBps": "150",
+          "mmBps": "650",
+          "feeShareBps": "3500",
+          "lastUpdateTs": "2500"
+        },
+        {
+          "ts": "2800",
+          "pTwap": "510000",
+          "stepped": true,
+          "targetBps": "150",
+          "addonBps": "150",
+          "mmBps": "650",
+          "feeShareBps": "3500",
+          "lastUpdateTs": "2800"
+        },
+        {
+          "ts": "3100",
+          "pTwap": "510000",
+          "stepped": true,
+          "targetBps": "150",
+          "addonBps": "150",
+          "mmBps": "650",
+          "feeShareBps": "3500",
+          "lastUpdateTs": "3100"
+        },
+        {
+          "ts": "3400",
+          "pTwap": "510000",
+          "stepped": true,
+          "targetBps": "150",
+          "addonBps": "150",
+          "mmBps": "650",
+          "feeShareBps": "3500",
+          "lastUpdateTs": "3400"
+        }
+      ]
+    },
+    {
+      "name": "rate-limited",
+      "note": "ticks every 100 s: only every third tick may step",
+      "params": {
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "maxStepBps": "25",
+        "stepSecs": "300",
+        "mmBaseBps": "500",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "twapWindowSecs": "1800"
+      },
+      "initial": {
+        "addonBps": "0",
+        "lastUpdateTs": "0",
+        "feeShareBps": "2000"
+      },
+      "ticks": [
+        {
+          "ts": "1000",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "1100",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "1200",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "1400",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "1500",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "1700",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "1800",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "2000",
+          "pTwap": "999999"
+        },
+        {
+          "ts": "2100",
+          "pTwap": "999999"
+        }
+      ],
+      "expected": [
+        {
+          "ts": "1000",
+          "pTwap": "999999",
+          "stepped": true,
+          "targetBps": "299",
+          "addonBps": "25",
+          "mmBps": "525",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1000"
+        },
+        {
+          "ts": "1100",
+          "pTwap": "999999",
+          "stepped": false,
+          "targetBps": "299",
+          "addonBps": "25",
+          "mmBps": "525",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1000"
+        },
+        {
+          "ts": "1200",
+          "pTwap": "999999",
+          "stepped": false,
+          "targetBps": "299",
+          "addonBps": "25",
+          "mmBps": "525",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1000"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "999999",
+          "stepped": true,
+          "targetBps": "299",
+          "addonBps": "50",
+          "mmBps": "550",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1300"
+        },
+        {
+          "ts": "1400",
+          "pTwap": "999999",
+          "stepped": false,
+          "targetBps": "299",
+          "addonBps": "50",
+          "mmBps": "550",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1300"
+        },
+        {
+          "ts": "1500",
+          "pTwap": "999999",
+          "stepped": false,
+          "targetBps": "299",
+          "addonBps": "50",
+          "mmBps": "550",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1300"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "999999",
+          "stepped": true,
+          "targetBps": "299",
+          "addonBps": "75",
+          "mmBps": "575",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1600"
+        },
+        {
+          "ts": "1700",
+          "pTwap": "999999",
+          "stepped": false,
+          "targetBps": "299",
+          "addonBps": "75",
+          "mmBps": "575",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1600"
+        },
+        {
+          "ts": "1800",
+          "pTwap": "999999",
+          "stepped": false,
+          "targetBps": "299",
+          "addonBps": "75",
+          "mmBps": "575",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1600"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "999999",
+          "stepped": true,
+          "targetBps": "299",
+          "addonBps": "100",
+          "mmBps": "600",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1900"
+        },
+        {
+          "ts": "2000",
+          "pTwap": "999999",
+          "stepped": false,
+          "targetBps": "299",
+          "addonBps": "100",
+          "mmBps": "600",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1900"
+        },
+        {
+          "ts": "2100",
+          "pTwap": "999999",
+          "stepped": false,
+          "targetBps": "299",
+          "addonBps": "100",
+          "mmBps": "600",
+          "feeShareBps": "4999",
+          "lastUpdateTs": "1900"
+        }
+      ]
+    },
+    {
+      "name": "spike-then-calm",
+      "note": "up to the max, then decays by 25 per step",
+      "params": {
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "maxStepBps": "25",
+        "stepSecs": "300",
+        "mmBaseBps": "500",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "twapWindowSecs": "1800"
+      },
+      "initial": {
+        "addonBps": "0",
+        "lastUpdateTs": "0",
+        "feeShareBps": "2000"
+      },
+      "ticks": [
+        {
+          "ts": "1000",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "2200",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "2500",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "2800",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "3100",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "3400",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "3700",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "4000",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "4300",
+          "pTwap": "1000000"
+        },
+        {
+          "ts": "4600",
+          "pTwap": "10000"
+        },
+        {
+          "ts": "4900",
+          "pTwap": "10000"
+        },
+        {
+          "ts": "5200",
+          "pTwap": "10000"
+        },
+        {
+          "ts": "5500",
+          "pTwap": "10000"
+        },
+        {
+          "ts": "5800",
+          "pTwap": "10000"
+        },
+        {
+          "ts": "6100",
+          "pTwap": "10000"
+        },
+        {
+          "ts": "6400",
+          "pTwap": "10000"
+        },
+        {
+          "ts": "6700",
+          "pTwap": "10000"
+        }
+      ],
+      "expected": [
+        {
+          "ts": "1000",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "25",
+          "mmBps": "525",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "1000"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "50",
+          "mmBps": "550",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "1300"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "75",
+          "mmBps": "575",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "1600"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "100",
+          "mmBps": "600",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "1900"
+        },
+        {
+          "ts": "2200",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "125",
+          "mmBps": "625",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "2200"
+        },
+        {
+          "ts": "2500",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "150",
+          "mmBps": "650",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "2500"
+        },
+        {
+          "ts": "2800",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "175",
+          "mmBps": "675",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "2800"
+        },
+        {
+          "ts": "3100",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "200",
+          "mmBps": "700",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "3100"
+        },
+        {
+          "ts": "3400",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "225",
+          "mmBps": "725",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "3400"
+        },
+        {
+          "ts": "3700",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "250",
+          "mmBps": "750",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "3700"
+        },
+        {
+          "ts": "4000",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "275",
+          "mmBps": "775",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "4000"
+        },
+        {
+          "ts": "4300",
+          "pTwap": "1000000",
+          "stepped": true,
+          "targetBps": "300",
+          "addonBps": "300",
+          "mmBps": "800",
+          "feeShareBps": "5000",
+          "lastUpdateTs": "4300"
+        },
+        {
+          "ts": "4600",
+          "pTwap": "10000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "275",
+          "mmBps": "775",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "4600"
+        },
+        {
+          "ts": "4900",
+          "pTwap": "10000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "250",
+          "mmBps": "750",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "4900"
+        },
+        {
+          "ts": "5200",
+          "pTwap": "10000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "225",
+          "mmBps": "725",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "5200"
+        },
+        {
+          "ts": "5500",
+          "pTwap": "10000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "200",
+          "mmBps": "700",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "5500"
+        },
+        {
+          "ts": "5800",
+          "pTwap": "10000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "175",
+          "mmBps": "675",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "5800"
+        },
+        {
+          "ts": "6100",
+          "pTwap": "10000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "150",
+          "mmBps": "650",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "6100"
+        },
+        {
+          "ts": "6400",
+          "pTwap": "10000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "125",
+          "mmBps": "625",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "6400"
+        },
+        {
+          "ts": "6700",
+          "pTwap": "10000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "100",
+          "mmBps": "600",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "6700"
+        }
+      ]
+    },
+    {
+      "name": "below-p0",
+      "note": "p <= P0: target 0, fee share base",
+      "params": {
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "maxStepBps": "25",
+        "stepSecs": "300",
+        "mmBaseBps": "500",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "twapWindowSecs": "1800"
+      },
+      "initial": {
+        "addonBps": "0",
+        "lastUpdateTs": "0",
+        "feeShareBps": "2000"
+      },
+      "ticks": [
+        {
+          "ts": "1000",
+          "pTwap": "0"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "10000"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "19999"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "20000"
+        }
+      ],
+      "expected": [
+        {
+          "ts": "1000",
+          "pTwap": "0",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "0",
+          "mmBps": "500",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "1000"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "10000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "0",
+          "mmBps": "500",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "1300"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "19999",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "0",
+          "mmBps": "500",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "1600"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "20000",
+          "stepped": true,
+          "targetBps": "0",
+          "addonBps": "0",
+          "mmBps": "500",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "1900"
+        }
+      ]
+    },
+    {
+      "name": "oscillating-target",
+      "note": "target moves both ways faster than the step",
+      "params": {
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "maxStepBps": "25",
+        "stepSecs": "300",
+        "mmBaseBps": "500",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "twapWindowSecs": "1800"
+      },
+      "initial": {
+        "addonBps": "0",
+        "lastUpdateTs": "0",
+        "feeShareBps": "2000"
+      },
+      "ticks": [
+        {
+          "ts": "1000",
+          "pTwap": "800000"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "120000"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "800000"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "120000"
+        },
+        {
+          "ts": "2200",
+          "pTwap": "800000"
+        },
+        {
+          "ts": "2500",
+          "pTwap": "120000"
+        },
+        {
+          "ts": "2800",
+          "pTwap": "800000"
+        },
+        {
+          "ts": "3100",
+          "pTwap": "120000"
+        },
+        {
+          "ts": "3400",
+          "pTwap": "800000"
+        },
+        {
+          "ts": "3700",
+          "pTwap": "120000"
+        }
+      ],
+      "expected": [
+        {
+          "ts": "1000",
+          "pTwap": "800000",
+          "stepped": true,
+          "targetBps": "238",
+          "addonBps": "25",
+          "mmBps": "525",
+          "feeShareBps": "4387",
+          "lastUpdateTs": "1000"
+        },
+        {
+          "ts": "1300",
+          "pTwap": "120000",
+          "stepped": true,
+          "targetBps": "30",
+          "addonBps": "30",
+          "mmBps": "530",
+          "feeShareBps": "2306",
+          "lastUpdateTs": "1300"
+        },
+        {
+          "ts": "1600",
+          "pTwap": "800000",
+          "stepped": true,
+          "targetBps": "238",
+          "addonBps": "55",
+          "mmBps": "555",
+          "feeShareBps": "4387",
+          "lastUpdateTs": "1600"
+        },
+        {
+          "ts": "1900",
+          "pTwap": "120000",
+          "stepped": true,
+          "targetBps": "30",
+          "addonBps": "30",
+          "mmBps": "530",
+          "feeShareBps": "2306",
+          "lastUpdateTs": "1900"
+        },
+        {
+          "ts": "2200",
+          "pTwap": "800000",
+          "stepped": true,
+          "targetBps": "238",
+          "addonBps": "55",
+          "mmBps": "555",
+          "feeShareBps": "4387",
+          "lastUpdateTs": "2200"
+        },
+        {
+          "ts": "2500",
+          "pTwap": "120000",
+          "stepped": true,
+          "targetBps": "30",
+          "addonBps": "30",
+          "mmBps": "530",
+          "feeShareBps": "2306",
+          "lastUpdateTs": "2500"
+        },
+        {
+          "ts": "2800",
+          "pTwap": "800000",
+          "stepped": true,
+          "targetBps": "238",
+          "addonBps": "55",
+          "mmBps": "555",
+          "feeShareBps": "4387",
+          "lastUpdateTs": "2800"
+        },
+        {
+          "ts": "3100",
+          "pTwap": "120000",
+          "stepped": true,
+          "targetBps": "30",
+          "addonBps": "30",
+          "mmBps": "530",
+          "feeShareBps": "2306",
+          "lastUpdateTs": "3100"
+        },
+        {
+          "ts": "3400",
+          "pTwap": "800000",
+          "stepped": true,
+          "targetBps": "238",
+          "addonBps": "55",
+          "mmBps": "555",
+          "feeShareBps": "4387",
+          "lastUpdateTs": "3400"
+        },
+        {
+          "ts": "3700",
+          "pTwap": "120000",
+          "stepped": true,
+          "targetBps": "30",
+          "addonBps": "30",
+          "mmBps": "530",
+          "feeShareBps": "2306",
+          "lastUpdateTs": "3700"
+        }
+      ]
+    },
+    {
+      "name": "custom-params",
+      "note": "non-default params: max 1000, step 100 / 60 s",
+      "params": {
+        "p0": "50000",
+        "addonMaxBps": "1000",
+        "maxStepBps": "100",
+        "stepSecs": "60",
+        "mmBaseBps": "300",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "twapWindowSecs": "1800"
+      },
+      "initial": {
+        "addonBps": "0",
+        "lastUpdateTs": "0",
+        "feeShareBps": "2000"
+      },
+      "ticks": [
+        {
+          "ts": "1000",
+          "pTwap": "100000"
+        },
+        {
+          "ts": "1045",
+          "pTwap": "170000"
+        },
+        {
+          "ts": "1090",
+          "pTwap": "240000"
+        },
+        {
+          "ts": "1135",
+          "pTwap": "310000"
+        },
+        {
+          "ts": "1180",
+          "pTwap": "380000"
+        },
+        {
+          "ts": "1225",
+          "pTwap": "450000"
+        },
+        {
+          "ts": "1270",
+          "pTwap": "520000"
+        },
+        {
+          "ts": "1315",
+          "pTwap": "590000"
+        },
+        {
+          "ts": "1360",
+          "pTwap": "660000"
+        },
+        {
+          "ts": "1405",
+          "pTwap": "730000"
+        },
+        {
+          "ts": "1450",
+          "pTwap": "800000"
+        },
+        {
+          "ts": "1495",
+          "pTwap": "870000"
+        },
+        {
+          "ts": "1540",
+          "pTwap": "940000"
+        },
+        {
+          "ts": "1585",
+          "pTwap": "1010000"
+        }
+      ],
+      "expected": [
+        {
+          "ts": "1000",
+          "pTwap": "100000",
+          "stepped": true,
+          "targetBps": "52",
+          "addonBps": "52",
+          "mmBps": "352",
+          "feeShareBps": "2157",
+          "lastUpdateTs": "1000"
+        },
+        {
+          "ts": "1045",
+          "pTwap": "170000",
+          "stepped": false,
+          "targetBps": "52",
+          "addonBps": "52",
+          "mmBps": "352",
+          "feeShareBps": "2157",
+          "lastUpdateTs": "1000"
+        },
+        {
+          "ts": "1090",
+          "pTwap": "240000",
+          "stepped": true,
+          "targetBps": "200",
+          "addonBps": "152",
+          "mmBps": "452",
+          "feeShareBps": "2600",
+          "lastUpdateTs": "1090"
+        },
+        {
+          "ts": "1135",
+          "pTwap": "310000",
+          "stepped": false,
+          "targetBps": "200",
+          "addonBps": "152",
+          "mmBps": "452",
+          "feeShareBps": "2600",
+          "lastUpdateTs": "1090"
+        },
+        {
+          "ts": "1180",
+          "pTwap": "380000",
+          "stepped": true,
+          "targetBps": "347",
+          "addonBps": "252",
+          "mmBps": "552",
+          "feeShareBps": "3042",
+          "lastUpdateTs": "1180"
+        },
+        {
+          "ts": "1225",
+          "pTwap": "450000",
+          "stepped": false,
+          "targetBps": "347",
+          "addonBps": "252",
+          "mmBps": "552",
+          "feeShareBps": "3042",
+          "lastUpdateTs": "1180"
+        },
+        {
+          "ts": "1270",
+          "pTwap": "520000",
+          "stepped": true,
+          "targetBps": "494",
+          "addonBps": "352",
+          "mmBps": "652",
+          "feeShareBps": "3484",
+          "lastUpdateTs": "1270"
+        },
+        {
+          "ts": "1315",
+          "pTwap": "590000",
+          "stepped": false,
+          "targetBps": "494",
+          "addonBps": "352",
+          "mmBps": "652",
+          "feeShareBps": "3484",
+          "lastUpdateTs": "1270"
+        },
+        {
+          "ts": "1360",
+          "pTwap": "660000",
+          "stepped": true,
+          "targetBps": "642",
+          "addonBps": "452",
+          "mmBps": "752",
+          "feeShareBps": "3926",
+          "lastUpdateTs": "1360"
+        },
+        {
+          "ts": "1405",
+          "pTwap": "730000",
+          "stepped": false,
+          "targetBps": "642",
+          "addonBps": "452",
+          "mmBps": "752",
+          "feeShareBps": "3926",
+          "lastUpdateTs": "1360"
+        },
+        {
+          "ts": "1450",
+          "pTwap": "800000",
+          "stepped": true,
+          "targetBps": "789",
+          "addonBps": "552",
+          "mmBps": "852",
+          "feeShareBps": "4368",
+          "lastUpdateTs": "1450"
+        },
+        {
+          "ts": "1495",
+          "pTwap": "870000",
+          "stepped": false,
+          "targetBps": "789",
+          "addonBps": "552",
+          "mmBps": "852",
+          "feeShareBps": "4368",
+          "lastUpdateTs": "1450"
+        },
+        {
+          "ts": "1540",
+          "pTwap": "940000",
+          "stepped": true,
+          "targetBps": "936",
+          "addonBps": "652",
+          "mmBps": "952",
+          "feeShareBps": "4810",
+          "lastUpdateTs": "1540"
+        },
+        {
+          "ts": "1585",
+          "pTwap": "1010000",
+          "stepped": false,
+          "targetBps": "936",
+          "addonBps": "652",
+          "mmBps": "952",
+          "feeShareBps": "4810",
+          "lastUpdateTs": "1540"
+        }
+      ]
+    },
+    {
+      "name": "twap-driven-ring",
+      "note": "pTwap = addonTwap(samples, ts, twapWindowSecs) (twap only once the window is fully covered); null pTwap -> no step",
+      "params": {
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "maxStepBps": "25",
+        "stepSecs": "300",
+        "mmBaseBps": "500",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "twapWindowSecs": "1800"
+      },
+      "initial": {
+        "addonBps": "0",
+        "lastUpdateTs": "0",
+        "feeShareBps": "2000"
+      },
+      "samples": [
+        {
+          "ts": "0",
+          "prob": "15000"
+        },
+        {
+          "ts": "120",
+          "prob": "15000"
+        },
+        {
+          "ts": "240",
+          "prob": "15000"
+        },
+        {
+          "ts": "360",
+          "prob": "15000"
+        },
+        {
+          "ts": "480",
+          "prob": "15000"
+        },
+        {
+          "ts": "600",
+          "prob": "15000"
+        },
+        {
+          "ts": "720",
+          "prob": "15000"
+        },
+        {
+          "ts": "840",
+          "prob": "15000"
+        },
+        {
+          "ts": "960",
+          "prob": "600000"
+        },
+        {
+          "ts": "1080",
+          "prob": "600000"
+        },
+        {
+          "ts": "1200",
+          "prob": "600000"
+        },
+        {
+          "ts": "1320",
+          "prob": "600000"
+        },
+        {
+          "ts": "1440",
+          "prob": "600000"
+        },
+        {
+          "ts": "1560",
+          "prob": "600000"
+        },
+        {
+          "ts": "1680",
+          "prob": "600000"
+        },
+        {
+          "ts": "1800",
+          "prob": "600000"
+        },
+        {
+          "ts": "1920",
+          "prob": "600000"
+        },
+        {
+          "ts": "2040",
+          "prob": "600000"
+        },
+        {
+          "ts": "2160",
+          "prob": "600000"
+        },
+        {
+          "ts": "2280",
+          "prob": "600000"
+        },
+        {
+          "ts": "2400",
+          "prob": "30000"
+        },
+        {
+          "ts": "2520",
+          "prob": "30000"
+        },
+        {
+          "ts": "2640",
+          "prob": "30000"
+        },
+        {
+          "ts": "2760",
+          "prob": "30000"
+        },
+        {
+          "ts": "2880",
+          "prob": "30000"
+        },
+        {
+          "ts": "3000",
+          "prob": "30000"
+        },
+        {
+          "ts": "3120",
+          "prob": "30000"
+        },
+        {
+          "ts": "3240",
+          "prob": "30000"
+        },
+        {
+          "ts": "3360",
+          "prob": "30000"
+        },
+        {
+          "ts": "3480",
+          "prob": "30000"
+        },
+        {
+          "ts": "3600",
+          "prob": "30000"
+        },
+        {
+          "ts": "3720",
+          "prob": "30000"
+        }
+      ],
+      "ticks": [
+        {
+          "ts": "-100"
+        },
+        {
+          "ts": "0"
+        },
+        {
+          "ts": "600"
+        },
+        {
+          "ts": "1200"
+        },
+        {
+          "ts": "1800"
+        },
+        {
+          "ts": "2400"
+        },
+        {
+          "ts": "3000"
+        },
+        {
+          "ts": "3600"
+        },
+        {
+          "ts": "4200"
+        },
+        {
+          "ts": "4800"
+        }
+      ],
+      "expected": [
+        {
+          "ts": "-100",
+          "pTwap": null,
+          "stepped": false,
+          "targetBps": "0",
+          "addonBps": "0",
+          "mmBps": "500",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "0"
+        },
+        {
+          "ts": "0",
+          "pTwap": null,
+          "stepped": false,
+          "targetBps": "0",
+          "addonBps": "0",
+          "mmBps": "500",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "0"
+        },
+        {
+          "ts": "600",
+          "pTwap": null,
+          "stepped": false,
+          "targetBps": "0",
+          "addonBps": "0",
+          "mmBps": "500",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "0"
+        },
+        {
+          "ts": "1200",
+          "pTwap": null,
+          "stepped": false,
+          "targetBps": "0",
+          "addonBps": "0",
+          "mmBps": "500",
+          "feeShareBps": "2000",
+          "lastUpdateTs": "0"
+        },
+        {
+          "ts": "1800",
+          "pTwap": "288000",
+          "stepped": true,
+          "targetBps": "82",
+          "addonBps": "25",
+          "mmBps": "525",
+          "feeShareBps": "2820",
+          "lastUpdateTs": "1800"
+        },
+        {
+          "ts": "2400",
+          "pTwap": "483000",
+          "stepped": true,
+          "targetBps": "141",
+          "addonBps": "50",
+          "mmBps": "550",
+          "feeShareBps": "3417",
+          "lastUpdateTs": "2400"
+        },
+        {
+          "ts": "3000",
+          "pTwap": "410000",
+          "stepped": true,
+          "targetBps": "119",
+          "addonBps": "75",
+          "mmBps": "575",
+          "feeShareBps": "3193",
+          "lastUpdateTs": "3000"
+        },
+        {
+          "ts": "3600",
+          "pTwap": "220000",
+          "stepped": true,
+          "targetBps": "61",
+          "addonBps": "61",
+          "mmBps": "561",
+          "feeShareBps": "2612",
+          "lastUpdateTs": "3600"
+        },
+        {
+          "ts": "4200",
+          "pTwap": "30000",
+          "stepped": true,
+          "targetBps": "3",
+          "addonBps": "36",
+          "mmBps": "536",
+          "feeShareBps": "2030",
+          "lastUpdateTs": "4200"
+        },
+        {
+          "ts": "4800",
+          "pTwap": "30000",
+          "stepped": true,
+          "targetBps": "3",
+          "addonBps": "11",
+          "mmBps": "511",
+          "feeShareBps": "2030",
+          "lastUpdateTs": "4800"
+        }
+      ]
+    }
+  ],
+  "addonScheduleRules": [
+    "State starts at `initial` {addonBps, lastUpdateTs, feeShareBps}; `targetBps` reported before the first step is 0.",
+    "Per tick: pTwap = tick.pTwap if present, else addonTwap(samples, tick.ts, params.twapWindowSecs) (null unless some sample has ts <= tick.ts - twapWindowSecs).",
+    "stepped = pTwap != null && canStep(lastUpdateTs, tick.ts, params.stepSecs).",
+    "If stepped: targetBps = targetAddonBps(pTwap, p0, addonMaxBps); addonBps = stepAddon(addonBps, targetBps, maxStepBps); feeShareBps = insuranceFeeShareBps(pTwap, p0, feeBaseBps, feeMaxBps); lastUpdateTs = tick.ts.",
+    "mmBps = mmBaseBps + addonBps. expected[i] is the state after tick i."
+  ],
+  "vectors": {
+    "twap": [
+      {
+        "samples": [],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "no samples -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "400000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": "400000",
+        "note": "single sample at now -> its prob"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "400000"
+          },
+          {
+            "ts": "1000",
+            "prob": "500000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "two samples at now, zero coverage -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "900",
+            "prob": "400000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": "400000",
+        "note": "single sample before now"
+      },
+      {
+        "samples": [
+          {
+            "ts": "2000",
+            "prob": "400000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "only future samples -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "100000"
+          },
+          {
+            "ts": "600",
+            "prob": "300000"
+          },
+          {
+            "ts": "1200",
+            "prob": "600000"
+          }
+        ],
+        "now": "1800",
+        "windowSecs": "1800",
+        "expected": "333333",
+        "note": "three equal segments"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "100000"
+          },
+          {
+            "ts": "600",
+            "prob": "300000"
+          },
+          {
+            "ts": "1200",
+            "prob": "600000"
+          }
+        ],
+        "now": "1800",
+        "windowSecs": "900",
+        "expected": "500000",
+        "note": "window clips the first segment"
+      },
+      {
+        "samples": [
+          {
+            "ts": "-5000",
+            "prob": "10000"
+          },
+          {
+            "ts": "1000",
+            "prob": "900000"
+          }
+        ],
+        "now": "1500",
+        "windowSecs": "1800",
+        "expected": "257222",
+        "note": "old sample clipped to window start"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "100000"
+          },
+          {
+            "ts": "500",
+            "prob": "200000"
+          },
+          {
+            "ts": "2000",
+            "prob": "999999"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": "150000",
+        "note": "future sample ignored"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "1"
+          },
+          {
+            "ts": "1",
+            "prob": "2"
+          },
+          {
+            "ts": "2",
+            "prob": "2"
+          }
+        ],
+        "now": "3",
+        "windowSecs": "1800",
+        "expected": "1",
+        "note": "floor((1+2+2)/3)=1"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "333333"
+          },
+          {
+            "ts": "1",
+            "prob": "333334"
+          }
+        ],
+        "now": "3",
+        "windowSecs": "10",
+        "expected": "333333",
+        "note": "floor"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "500000"
+          }
+        ],
+        "now": "100",
+        "windowSecs": "0",
+        "expected": null,
+        "note": "zero window -> no coverage -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "100",
+            "prob": "500000"
+          }
+        ],
+        "now": "100",
+        "windowSecs": "0",
+        "expected": "500000",
+        "note": "zero window, sample at now -> prob"
+      },
+      {
+        "samples": [
+          {
+            "ts": "10000",
+            "prob": "20000"
+          },
+          {
+            "ts": "10060",
+            "prob": "35000"
+          },
+          {
+            "ts": "10120",
+            "prob": "50000"
+          },
+          {
+            "ts": "10180",
+            "prob": "65000"
+          },
+          {
+            "ts": "10240",
+            "prob": "80000"
+          },
+          {
+            "ts": "10300",
+            "prob": "95000"
+          },
+          {
+            "ts": "10360",
+            "prob": "110000"
+          },
+          {
+            "ts": "10420",
+            "prob": "125000"
+          },
+          {
+            "ts": "10480",
+            "prob": "140000"
+          },
+          {
+            "ts": "10540",
+            "prob": "155000"
+          },
+          {
+            "ts": "10600",
+            "prob": "170000"
+          },
+          {
+            "ts": "10660",
+            "prob": "185000"
+          },
+          {
+            "ts": "10720",
+            "prob": "200000"
+          },
+          {
+            "ts": "10780",
+            "prob": "215000"
+          },
+          {
+            "ts": "10840",
+            "prob": "230000"
+          },
+          {
+            "ts": "10900",
+            "prob": "245000"
+          },
+          {
+            "ts": "10960",
+            "prob": "260000"
+          },
+          {
+            "ts": "11020",
+            "prob": "275000"
+          },
+          {
+            "ts": "11080",
+            "prob": "290000"
+          },
+          {
+            "ts": "11140",
+            "prob": "305000"
+          },
+          {
+            "ts": "11200",
+            "prob": "320000"
+          },
+          {
+            "ts": "11260",
+            "prob": "335000"
+          },
+          {
+            "ts": "11320",
+            "prob": "350000"
+          },
+          {
+            "ts": "11380",
+            "prob": "365000"
+          },
+          {
+            "ts": "11440",
+            "prob": "380000"
+          },
+          {
+            "ts": "11500",
+            "prob": "395000"
+          },
+          {
+            "ts": "11560",
+            "prob": "410000"
+          },
+          {
+            "ts": "11620",
+            "prob": "425000"
+          },
+          {
+            "ts": "11680",
+            "prob": "440000"
+          },
+          {
+            "ts": "11740",
+            "prob": "455000"
+          },
+          {
+            "ts": "11800",
+            "prob": "470000"
+          },
+          {
+            "ts": "11860",
+            "prob": "485000"
+          }
+        ],
+        "now": "11890",
+        "windowSecs": "1800",
+        "expected": "260000",
+        "note": "full 32-sample ring"
+      },
+      {
+        "samples": [
+          {
+            "ts": "10000",
+            "prob": "20000"
+          },
+          {
+            "ts": "10060",
+            "prob": "35000"
+          },
+          {
+            "ts": "10120",
+            "prob": "50000"
+          },
+          {
+            "ts": "10180",
+            "prob": "65000"
+          },
+          {
+            "ts": "10240",
+            "prob": "80000"
+          },
+          {
+            "ts": "10300",
+            "prob": "95000"
+          },
+          {
+            "ts": "10360",
+            "prob": "110000"
+          },
+          {
+            "ts": "10420",
+            "prob": "125000"
+          },
+          {
+            "ts": "10480",
+            "prob": "140000"
+          },
+          {
+            "ts": "10540",
+            "prob": "155000"
+          },
+          {
+            "ts": "10600",
+            "prob": "170000"
+          },
+          {
+            "ts": "10660",
+            "prob": "185000"
+          },
+          {
+            "ts": "10720",
+            "prob": "200000"
+          },
+          {
+            "ts": "10780",
+            "prob": "215000"
+          },
+          {
+            "ts": "10840",
+            "prob": "230000"
+          },
+          {
+            "ts": "10900",
+            "prob": "245000"
+          },
+          {
+            "ts": "10960",
+            "prob": "260000"
+          },
+          {
+            "ts": "11020",
+            "prob": "275000"
+          },
+          {
+            "ts": "11080",
+            "prob": "290000"
+          },
+          {
+            "ts": "11140",
+            "prob": "305000"
+          },
+          {
+            "ts": "11200",
+            "prob": "320000"
+          },
+          {
+            "ts": "11260",
+            "prob": "335000"
+          },
+          {
+            "ts": "11320",
+            "prob": "350000"
+          },
+          {
+            "ts": "11380",
+            "prob": "365000"
+          },
+          {
+            "ts": "11440",
+            "prob": "380000"
+          },
+          {
+            "ts": "11500",
+            "prob": "395000"
+          },
+          {
+            "ts": "11560",
+            "prob": "410000"
+          },
+          {
+            "ts": "11620",
+            "prob": "425000"
+          },
+          {
+            "ts": "11680",
+            "prob": "440000"
+          },
+          {
+            "ts": "11740",
+            "prob": "455000"
+          },
+          {
+            "ts": "11800",
+            "prob": "470000"
+          },
+          {
+            "ts": "11860",
+            "prob": "485000"
+          }
+        ],
+        "now": "12400",
+        "windowSecs": "600",
+        "expected": "483500",
+        "note": "ring, short window, stale tail"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "1000000"
+          },
+          {
+            "ts": "1800",
+            "prob": "0"
+          }
+        ],
+        "now": "1800",
+        "windowSecs": "1800",
+        "expected": "1000000",
+        "note": "last sample at now has zero duration"
+      }
+    ],
+    "twapCoversWindow": [
+      {
+        "samples": [],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": false,
+        "note": "no samples -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "400000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": false,
+        "note": "single sample at now -> its prob"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "400000"
+          },
+          {
+            "ts": "1000",
+            "prob": "500000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": false,
+        "note": "two samples at now, zero coverage -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "900",
+            "prob": "400000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": false,
+        "note": "single sample before now"
+      },
+      {
+        "samples": [
+          {
+            "ts": "2000",
+            "prob": "400000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": false,
+        "note": "only future samples -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "100000"
+          },
+          {
+            "ts": "600",
+            "prob": "300000"
+          },
+          {
+            "ts": "1200",
+            "prob": "600000"
+          }
+        ],
+        "now": "1800",
+        "windowSecs": "1800",
+        "expected": true,
+        "note": "three equal segments"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "100000"
+          },
+          {
+            "ts": "600",
+            "prob": "300000"
+          },
+          {
+            "ts": "1200",
+            "prob": "600000"
+          }
+        ],
+        "now": "1800",
+        "windowSecs": "900",
+        "expected": true,
+        "note": "window clips the first segment"
+      },
+      {
+        "samples": [
+          {
+            "ts": "-5000",
+            "prob": "10000"
+          },
+          {
+            "ts": "1000",
+            "prob": "900000"
+          }
+        ],
+        "now": "1500",
+        "windowSecs": "1800",
+        "expected": true,
+        "note": "old sample clipped to window start"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "100000"
+          },
+          {
+            "ts": "500",
+            "prob": "200000"
+          },
+          {
+            "ts": "2000",
+            "prob": "999999"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": false,
+        "note": "future sample ignored"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "1"
+          },
+          {
+            "ts": "1",
+            "prob": "2"
+          },
+          {
+            "ts": "2",
+            "prob": "2"
+          }
+        ],
+        "now": "3",
+        "windowSecs": "1800",
+        "expected": false,
+        "note": "floor((1+2+2)/3)=1"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "333333"
+          },
+          {
+            "ts": "1",
+            "prob": "333334"
+          }
+        ],
+        "now": "3",
+        "windowSecs": "10",
+        "expected": false,
+        "note": "floor"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "500000"
+          }
+        ],
+        "now": "100",
+        "windowSecs": "0",
+        "expected": true,
+        "note": "zero window -> no coverage -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "100",
+            "prob": "500000"
+          }
+        ],
+        "now": "100",
+        "windowSecs": "0",
+        "expected": true,
+        "note": "zero window, sample at now -> prob"
+      },
+      {
+        "samples": [
+          {
+            "ts": "10000",
+            "prob": "20000"
+          },
+          {
+            "ts": "10060",
+            "prob": "35000"
+          },
+          {
+            "ts": "10120",
+            "prob": "50000"
+          },
+          {
+            "ts": "10180",
+            "prob": "65000"
+          },
+          {
+            "ts": "10240",
+            "prob": "80000"
+          },
+          {
+            "ts": "10300",
+            "prob": "95000"
+          },
+          {
+            "ts": "10360",
+            "prob": "110000"
+          },
+          {
+            "ts": "10420",
+            "prob": "125000"
+          },
+          {
+            "ts": "10480",
+            "prob": "140000"
+          },
+          {
+            "ts": "10540",
+            "prob": "155000"
+          },
+          {
+            "ts": "10600",
+            "prob": "170000"
+          },
+          {
+            "ts": "10660",
+            "prob": "185000"
+          },
+          {
+            "ts": "10720",
+            "prob": "200000"
+          },
+          {
+            "ts": "10780",
+            "prob": "215000"
+          },
+          {
+            "ts": "10840",
+            "prob": "230000"
+          },
+          {
+            "ts": "10900",
+            "prob": "245000"
+          },
+          {
+            "ts": "10960",
+            "prob": "260000"
+          },
+          {
+            "ts": "11020",
+            "prob": "275000"
+          },
+          {
+            "ts": "11080",
+            "prob": "290000"
+          },
+          {
+            "ts": "11140",
+            "prob": "305000"
+          },
+          {
+            "ts": "11200",
+            "prob": "320000"
+          },
+          {
+            "ts": "11260",
+            "prob": "335000"
+          },
+          {
+            "ts": "11320",
+            "prob": "350000"
+          },
+          {
+            "ts": "11380",
+            "prob": "365000"
+          },
+          {
+            "ts": "11440",
+            "prob": "380000"
+          },
+          {
+            "ts": "11500",
+            "prob": "395000"
+          },
+          {
+            "ts": "11560",
+            "prob": "410000"
+          },
+          {
+            "ts": "11620",
+            "prob": "425000"
+          },
+          {
+            "ts": "11680",
+            "prob": "440000"
+          },
+          {
+            "ts": "11740",
+            "prob": "455000"
+          },
+          {
+            "ts": "11800",
+            "prob": "470000"
+          },
+          {
+            "ts": "11860",
+            "prob": "485000"
+          }
+        ],
+        "now": "11890",
+        "windowSecs": "1800",
+        "expected": true,
+        "note": "full 32-sample ring"
+      },
+      {
+        "samples": [
+          {
+            "ts": "10000",
+            "prob": "20000"
+          },
+          {
+            "ts": "10060",
+            "prob": "35000"
+          },
+          {
+            "ts": "10120",
+            "prob": "50000"
+          },
+          {
+            "ts": "10180",
+            "prob": "65000"
+          },
+          {
+            "ts": "10240",
+            "prob": "80000"
+          },
+          {
+            "ts": "10300",
+            "prob": "95000"
+          },
+          {
+            "ts": "10360",
+            "prob": "110000"
+          },
+          {
+            "ts": "10420",
+            "prob": "125000"
+          },
+          {
+            "ts": "10480",
+            "prob": "140000"
+          },
+          {
+            "ts": "10540",
+            "prob": "155000"
+          },
+          {
+            "ts": "10600",
+            "prob": "170000"
+          },
+          {
+            "ts": "10660",
+            "prob": "185000"
+          },
+          {
+            "ts": "10720",
+            "prob": "200000"
+          },
+          {
+            "ts": "10780",
+            "prob": "215000"
+          },
+          {
+            "ts": "10840",
+            "prob": "230000"
+          },
+          {
+            "ts": "10900",
+            "prob": "245000"
+          },
+          {
+            "ts": "10960",
+            "prob": "260000"
+          },
+          {
+            "ts": "11020",
+            "prob": "275000"
+          },
+          {
+            "ts": "11080",
+            "prob": "290000"
+          },
+          {
+            "ts": "11140",
+            "prob": "305000"
+          },
+          {
+            "ts": "11200",
+            "prob": "320000"
+          },
+          {
+            "ts": "11260",
+            "prob": "335000"
+          },
+          {
+            "ts": "11320",
+            "prob": "350000"
+          },
+          {
+            "ts": "11380",
+            "prob": "365000"
+          },
+          {
+            "ts": "11440",
+            "prob": "380000"
+          },
+          {
+            "ts": "11500",
+            "prob": "395000"
+          },
+          {
+            "ts": "11560",
+            "prob": "410000"
+          },
+          {
+            "ts": "11620",
+            "prob": "425000"
+          },
+          {
+            "ts": "11680",
+            "prob": "440000"
+          },
+          {
+            "ts": "11740",
+            "prob": "455000"
+          },
+          {
+            "ts": "11800",
+            "prob": "470000"
+          },
+          {
+            "ts": "11860",
+            "prob": "485000"
+          }
+        ],
+        "now": "12400",
+        "windowSecs": "600",
+        "expected": true,
+        "note": "ring, short window, stale tail"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "1000000"
+          },
+          {
+            "ts": "1800",
+            "prob": "0"
+          }
+        ],
+        "now": "1800",
+        "windowSecs": "1800",
+        "expected": true,
+        "note": "last sample at now has zero duration"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "900000"
+          }
+        ],
+        "now": "2799",
+        "windowSecs": "1800",
+        "expected": false,
+        "note": "one sample, 1 s short of a full window"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "900000"
+          }
+        ],
+        "now": "2800",
+        "windowSecs": "1800",
+        "expected": true,
+        "note": "one sample exactly a full window old"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "30000"
+          },
+          {
+            "ts": "2700",
+            "prob": "990000"
+          }
+        ],
+        "now": "2800",
+        "windowSecs": "1800",
+        "expected": true,
+        "note": "covered: old sample + fresh spike"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1100",
+            "prob": "30000"
+          },
+          {
+            "ts": "2700",
+            "prob": "990000"
+          }
+        ],
+        "now": "2800",
+        "windowSecs": "1800",
+        "expected": false,
+        "note": "fresh window: spike would be most of the TWAP"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "30000"
+          },
+          {
+            "ts": "5000",
+            "prob": "990000"
+          }
+        ],
+        "now": "2800",
+        "windowSecs": "1800",
+        "expected": true,
+        "note": "future sample ignored"
+      }
+    ],
+    "addonTwap": [
+      {
+        "samples": [],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "no samples -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "400000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "single sample at now -> its prob"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "400000"
+          },
+          {
+            "ts": "1000",
+            "prob": "500000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "two samples at now, zero coverage -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "900",
+            "prob": "400000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "single sample before now"
+      },
+      {
+        "samples": [
+          {
+            "ts": "2000",
+            "prob": "400000"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "only future samples -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "100000"
+          },
+          {
+            "ts": "600",
+            "prob": "300000"
+          },
+          {
+            "ts": "1200",
+            "prob": "600000"
+          }
+        ],
+        "now": "1800",
+        "windowSecs": "1800",
+        "expected": "333333",
+        "note": "three equal segments"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "100000"
+          },
+          {
+            "ts": "600",
+            "prob": "300000"
+          },
+          {
+            "ts": "1200",
+            "prob": "600000"
+          }
+        ],
+        "now": "1800",
+        "windowSecs": "900",
+        "expected": "500000",
+        "note": "window clips the first segment"
+      },
+      {
+        "samples": [
+          {
+            "ts": "-5000",
+            "prob": "10000"
+          },
+          {
+            "ts": "1000",
+            "prob": "900000"
+          }
+        ],
+        "now": "1500",
+        "windowSecs": "1800",
+        "expected": "257222",
+        "note": "old sample clipped to window start"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "100000"
+          },
+          {
+            "ts": "500",
+            "prob": "200000"
+          },
+          {
+            "ts": "2000",
+            "prob": "999999"
+          }
+        ],
+        "now": "1000",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "future sample ignored"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "1"
+          },
+          {
+            "ts": "1",
+            "prob": "2"
+          },
+          {
+            "ts": "2",
+            "prob": "2"
+          }
+        ],
+        "now": "3",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "floor((1+2+2)/3)=1"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "333333"
+          },
+          {
+            "ts": "1",
+            "prob": "333334"
+          }
+        ],
+        "now": "3",
+        "windowSecs": "10",
+        "expected": null,
+        "note": "floor"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "500000"
+          }
+        ],
+        "now": "100",
+        "windowSecs": "0",
+        "expected": null,
+        "note": "zero window -> no coverage -> None"
+      },
+      {
+        "samples": [
+          {
+            "ts": "100",
+            "prob": "500000"
+          }
+        ],
+        "now": "100",
+        "windowSecs": "0",
+        "expected": "500000",
+        "note": "zero window, sample at now -> prob"
+      },
+      {
+        "samples": [
+          {
+            "ts": "10000",
+            "prob": "20000"
+          },
+          {
+            "ts": "10060",
+            "prob": "35000"
+          },
+          {
+            "ts": "10120",
+            "prob": "50000"
+          },
+          {
+            "ts": "10180",
+            "prob": "65000"
+          },
+          {
+            "ts": "10240",
+            "prob": "80000"
+          },
+          {
+            "ts": "10300",
+            "prob": "95000"
+          },
+          {
+            "ts": "10360",
+            "prob": "110000"
+          },
+          {
+            "ts": "10420",
+            "prob": "125000"
+          },
+          {
+            "ts": "10480",
+            "prob": "140000"
+          },
+          {
+            "ts": "10540",
+            "prob": "155000"
+          },
+          {
+            "ts": "10600",
+            "prob": "170000"
+          },
+          {
+            "ts": "10660",
+            "prob": "185000"
+          },
+          {
+            "ts": "10720",
+            "prob": "200000"
+          },
+          {
+            "ts": "10780",
+            "prob": "215000"
+          },
+          {
+            "ts": "10840",
+            "prob": "230000"
+          },
+          {
+            "ts": "10900",
+            "prob": "245000"
+          },
+          {
+            "ts": "10960",
+            "prob": "260000"
+          },
+          {
+            "ts": "11020",
+            "prob": "275000"
+          },
+          {
+            "ts": "11080",
+            "prob": "290000"
+          },
+          {
+            "ts": "11140",
+            "prob": "305000"
+          },
+          {
+            "ts": "11200",
+            "prob": "320000"
+          },
+          {
+            "ts": "11260",
+            "prob": "335000"
+          },
+          {
+            "ts": "11320",
+            "prob": "350000"
+          },
+          {
+            "ts": "11380",
+            "prob": "365000"
+          },
+          {
+            "ts": "11440",
+            "prob": "380000"
+          },
+          {
+            "ts": "11500",
+            "prob": "395000"
+          },
+          {
+            "ts": "11560",
+            "prob": "410000"
+          },
+          {
+            "ts": "11620",
+            "prob": "425000"
+          },
+          {
+            "ts": "11680",
+            "prob": "440000"
+          },
+          {
+            "ts": "11740",
+            "prob": "455000"
+          },
+          {
+            "ts": "11800",
+            "prob": "470000"
+          },
+          {
+            "ts": "11860",
+            "prob": "485000"
+          }
+        ],
+        "now": "11890",
+        "windowSecs": "1800",
+        "expected": "260000",
+        "note": "full 32-sample ring"
+      },
+      {
+        "samples": [
+          {
+            "ts": "10000",
+            "prob": "20000"
+          },
+          {
+            "ts": "10060",
+            "prob": "35000"
+          },
+          {
+            "ts": "10120",
+            "prob": "50000"
+          },
+          {
+            "ts": "10180",
+            "prob": "65000"
+          },
+          {
+            "ts": "10240",
+            "prob": "80000"
+          },
+          {
+            "ts": "10300",
+            "prob": "95000"
+          },
+          {
+            "ts": "10360",
+            "prob": "110000"
+          },
+          {
+            "ts": "10420",
+            "prob": "125000"
+          },
+          {
+            "ts": "10480",
+            "prob": "140000"
+          },
+          {
+            "ts": "10540",
+            "prob": "155000"
+          },
+          {
+            "ts": "10600",
+            "prob": "170000"
+          },
+          {
+            "ts": "10660",
+            "prob": "185000"
+          },
+          {
+            "ts": "10720",
+            "prob": "200000"
+          },
+          {
+            "ts": "10780",
+            "prob": "215000"
+          },
+          {
+            "ts": "10840",
+            "prob": "230000"
+          },
+          {
+            "ts": "10900",
+            "prob": "245000"
+          },
+          {
+            "ts": "10960",
+            "prob": "260000"
+          },
+          {
+            "ts": "11020",
+            "prob": "275000"
+          },
+          {
+            "ts": "11080",
+            "prob": "290000"
+          },
+          {
+            "ts": "11140",
+            "prob": "305000"
+          },
+          {
+            "ts": "11200",
+            "prob": "320000"
+          },
+          {
+            "ts": "11260",
+            "prob": "335000"
+          },
+          {
+            "ts": "11320",
+            "prob": "350000"
+          },
+          {
+            "ts": "11380",
+            "prob": "365000"
+          },
+          {
+            "ts": "11440",
+            "prob": "380000"
+          },
+          {
+            "ts": "11500",
+            "prob": "395000"
+          },
+          {
+            "ts": "11560",
+            "prob": "410000"
+          },
+          {
+            "ts": "11620",
+            "prob": "425000"
+          },
+          {
+            "ts": "11680",
+            "prob": "440000"
+          },
+          {
+            "ts": "11740",
+            "prob": "455000"
+          },
+          {
+            "ts": "11800",
+            "prob": "470000"
+          },
+          {
+            "ts": "11860",
+            "prob": "485000"
+          }
+        ],
+        "now": "12400",
+        "windowSecs": "600",
+        "expected": "483500",
+        "note": "ring, short window, stale tail"
+      },
+      {
+        "samples": [
+          {
+            "ts": "0",
+            "prob": "1000000"
+          },
+          {
+            "ts": "1800",
+            "prob": "0"
+          }
+        ],
+        "now": "1800",
+        "windowSecs": "1800",
+        "expected": "1000000",
+        "note": "last sample at now has zero duration"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "900000"
+          }
+        ],
+        "now": "2799",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "one sample, 1 s short of a full window"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "900000"
+          }
+        ],
+        "now": "2800",
+        "windowSecs": "1800",
+        "expected": "900000",
+        "note": "one sample exactly a full window old"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "30000"
+          },
+          {
+            "ts": "2700",
+            "prob": "990000"
+          }
+        ],
+        "now": "2800",
+        "windowSecs": "1800",
+        "expected": "83333",
+        "note": "covered: old sample + fresh spike"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1100",
+            "prob": "30000"
+          },
+          {
+            "ts": "2700",
+            "prob": "990000"
+          }
+        ],
+        "now": "2800",
+        "windowSecs": "1800",
+        "expected": null,
+        "note": "fresh window: spike would be most of the TWAP"
+      },
+      {
+        "samples": [
+          {
+            "ts": "1000",
+            "prob": "30000"
+          },
+          {
+            "ts": "5000",
+            "prob": "990000"
+          }
+        ],
+        "now": "2800",
+        "windowSecs": "1800",
+        "expected": "30000",
+        "note": "future sample ignored"
+      }
+    ],
+    "targetAddonBps": [
+      {
+        "pTwap": "0",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "1",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "19999",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "20000",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "20001",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "23267",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "1",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "50000",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "9",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "100000",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "24",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "260000",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "73",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "510000",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "150",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "750000",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "223",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "999999",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "299",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "1000000",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "300",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "1500000",
+        "p0": "20000",
+        "addonMaxBps": "300",
+        "expected": "300",
+        "note": "defaults P0 2%, max 300"
+      },
+      {
+        "pTwap": "0",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "1",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "19999",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "5",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "20000",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "6",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "20001",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "6",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "23267",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "6",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "50000",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "15",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "100000",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "30",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "260000",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "78",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "510000",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "153",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "750000",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "225",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "999999",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "299",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "1000000",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "300",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "1500000",
+        "p0": "0",
+        "addonMaxBps": "300",
+        "expected": "300",
+        "note": "p0 0"
+      },
+      {
+        "pTwap": "0",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "1",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "19999",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "20000",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "20001",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "23267",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "50000",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "100000",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "260000",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "510000",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "20"
+      },
+      {
+        "pTwap": "750000",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "500"
+      },
+      {
+        "pTwap": "999999",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "999"
+      },
+      {
+        "pTwap": "1000000",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "1000"
+      },
+      {
+        "pTwap": "1500000",
+        "p0": "500000",
+        "addonMaxBps": "1000",
+        "expected": "1000"
+      },
+      {
+        "pTwap": "0",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "1",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "19999",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "20000",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "20001",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "23267",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "50000",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "100000",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "260000",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "510000",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "750000",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "999999",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "1000000",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "1500000",
+        "p0": "1000000",
+        "addonMaxBps": "300",
+        "expected": "0",
+        "note": "p0 >= 1e6 -> 0"
+      },
+      {
+        "pTwap": "0",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "1",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "19999",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "20000",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "20001",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "23267",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "50000",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "100000",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "260000",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "510000",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "750000",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "999999",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "1000000",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "1500000",
+        "p0": "20000",
+        "addonMaxBps": "0",
+        "expected": "0",
+        "note": "max 0"
+      },
+      {
+        "pTwap": "18446744073709551615",
+        "p0": "20000",
+        "addonMaxBps": "18446744073709551615",
+        "expected": "18446744073709551615",
+        "note": "u64 extremes"
+      }
+    ],
+    "insuranceFeeShareBps": [
+      {
+        "pTwap": "0",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "2000",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "1",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "2000",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "19999",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "2000",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "20000",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "2000",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "20001",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "2000",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "23267",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "2010",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "50000",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "2091",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "100000",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "2244",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "260000",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "2734",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "510000",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "3500",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "750000",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "4234",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "999999",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "4999",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "1000000",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "1500000",
+        "p0": "20000",
+        "feeBaseBps": "2000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "defaults"
+      },
+      {
+        "pTwap": "0",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "1",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "0"
+      },
+      {
+        "pTwap": "19999",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "199"
+      },
+      {
+        "pTwap": "20000",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "200"
+      },
+      {
+        "pTwap": "20001",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "200"
+      },
+      {
+        "pTwap": "23267",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "232"
+      },
+      {
+        "pTwap": "50000",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "500"
+      },
+      {
+        "pTwap": "100000",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "1000"
+      },
+      {
+        "pTwap": "260000",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "2600"
+      },
+      {
+        "pTwap": "510000",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "5100"
+      },
+      {
+        "pTwap": "750000",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "7500"
+      },
+      {
+        "pTwap": "999999",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "9999"
+      },
+      {
+        "pTwap": "1000000",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "10000"
+      },
+      {
+        "pTwap": "1500000",
+        "p0": "0",
+        "feeBaseBps": "0",
+        "feeMaxBps": "10000",
+        "expected": "10000"
+      },
+      {
+        "pTwap": "0",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "1",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "19999",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "20000",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "20001",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "23267",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "50000",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "100000",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "260000",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "510000",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "750000",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "999999",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "1000000",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "1500000",
+        "p0": "20000",
+        "feeBaseBps": "5000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "base == max"
+      },
+      {
+        "pTwap": "0",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "1",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "19999",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "20000",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "20001",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "23267",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "50000",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "100000",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "260000",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "510000",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "750000",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "999999",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "1000000",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      },
+      {
+        "pTwap": "1500000",
+        "p0": "20000",
+        "feeBaseBps": "6000",
+        "feeMaxBps": "5000",
+        "expected": "5000",
+        "note": "misconfigured base > max -> max"
+      }
+    ],
+    "stepAddon": [
+      {
+        "currentBps": "0",
+        "targetBps": "300",
+        "maxStepBps": "25",
+        "expected": "25",
+        "note": "up by max step"
+      },
+      {
+        "currentBps": "290",
+        "targetBps": "300",
+        "maxStepBps": "25",
+        "expected": "300",
+        "note": "up, clipped at target"
+      },
+      {
+        "currentBps": "300",
+        "targetBps": "0",
+        "maxStepBps": "25",
+        "expected": "275",
+        "note": "down by max step"
+      },
+      {
+        "currentBps": "10",
+        "targetBps": "0",
+        "maxStepBps": "25",
+        "expected": "0",
+        "note": "down, clipped at target"
+      },
+      {
+        "currentBps": "100",
+        "targetBps": "100",
+        "maxStepBps": "25",
+        "expected": "100",
+        "note": "at target"
+      },
+      {
+        "currentBps": "0",
+        "targetBps": "300",
+        "maxStepBps": "0",
+        "expected": "0",
+        "note": "step 0"
+      },
+      {
+        "currentBps": "0",
+        "targetBps": "18446744073709551615",
+        "maxStepBps": "18446744073709551615",
+        "expected": "18446744073709551615",
+        "note": "u64 extremes"
+      },
+      {
+        "currentBps": "18446744073709551615",
+        "targetBps": "0",
+        "maxStepBps": "1",
+        "expected": "18446744073709551614"
+      }
+    ],
+    "canStep": [
+      {
+        "lastUpdateTs": "0",
+        "now": "300",
+        "stepSecs": "300",
+        "expected": true,
+        "note": "exactly step"
+      },
+      {
+        "lastUpdateTs": "0",
+        "now": "299",
+        "stepSecs": "300",
+        "expected": false
+      },
+      {
+        "lastUpdateTs": "1000",
+        "now": "1000",
+        "stepSecs": "0",
+        "expected": true,
+        "note": "step 0 always allowed"
+      },
+      {
+        "lastUpdateTs": "-600",
+        "now": "-300",
+        "stepSecs": "300",
+        "expected": true,
+        "note": "negative ts"
+      },
+      {
+        "lastUpdateTs": "500",
+        "now": "100",
+        "stepSecs": "300",
+        "expected": false,
+        "note": "clock behind last update"
+      },
+      {
+        "lastUpdateTs": "-9223372036854775808",
+        "now": "9223372036854775807",
+        "stepSecs": "300",
+        "expected": true,
+        "note": "i64 extremes (i128 difference)"
+      },
+      {
+        "lastUpdateTs": "9223372036854775807",
+        "now": "-9223372036854775808",
+        "stepSecs": "-9223372036854775808",
+        "expected": false,
+        "note": "negative step"
+      }
+    ],
+    "normCdf1e6": [
+      {
+        "z1e6": "-10000000",
+        "expected": "0"
+      },
+      {
+        "z1e6": "-8000000",
+        "expected": "0"
+      },
+      {
+        "z1e6": "-7999999",
+        "expected": "0"
+      },
+      {
+        "z1e6": "-6000000",
+        "expected": "0"
+      },
+      {
+        "z1e6": "-5750000",
+        "expected": "0"
+      },
+      {
+        "z1e6": "-5500000",
+        "expected": "0"
+      },
+      {
+        "z1e6": "-5250000",
+        "expected": "0"
+      },
+      {
+        "z1e6": "-5000000",
+        "expected": "0"
+      },
+      {
+        "z1e6": "-4750000",
+        "expected": "1"
+      },
+      {
+        "z1e6": "-4500000",
+        "expected": "3"
+      },
+      {
+        "z1e6": "-4250000",
+        "expected": "11"
+      },
+      {
+        "z1e6": "-4060874",
+        "expected": "24"
+      },
+      {
+        "z1e6": "-4053424",
+        "expected": "25"
+      },
+      {
+        "z1e6": "-4000000",
+        "expected": "32"
+      },
+      {
+        "z1e6": "-3938562",
+        "expected": "41"
+      },
+      {
+        "z1e6": "-3899361",
+        "expected": "48"
+      },
+      {
+        "z1e6": "-3818145",
+        "expected": "67"
+      },
+      {
+        "z1e6": "-3750000",
+        "expected": "88"
+      },
+      {
+        "z1e6": "-3500000",
+        "expected": "233"
+      },
+      {
+        "z1e6": "-3250000",
+        "expected": "577"
+      },
+      {
+        "z1e6": "-3090232",
+        "expected": "1000"
+      },
+      {
+        "z1e6": "-3000000",
+        "expected": "1350"
+      },
+      {
+        "z1e6": "-2750000",
+        "expected": "2980"
+      },
+      {
+        "z1e6": "-2575829",
+        "expected": "5000"
+      },
+      {
+        "z1e6": "-2527427",
+        "expected": "5745"
+      },
+      {
+        "z1e6": "-2500000",
+        "expected": "6210"
+      },
+      {
+        "z1e6": "-2326348",
+        "expected": "10000"
+      },
+      {
+        "z1e6": "-2250000",
+        "expected": "12224"
+      },
+      {
+        "z1e6": "-2000000",
+        "expected": "22750"
+      },
+      {
+        "z1e6": "-1959964",
+        "expected": "25000"
+      },
+      {
+        "z1e6": "-1786416",
+        "expected": "37016"
+      },
+      {
+        "z1e6": "-1750000",
+        "expected": "40059"
+      },
+      {
+        "z1e6": "-1644854",
+        "expected": "50000"
+      },
+      {
+        "z1e6": "-1600863",
+        "expected": "54704"
+      },
+      {
+        "z1e6": "-1500000",
+        "expected": "66807"
+      },
+      {
+        "z1e6": "-1281552",
+        "expected": "100000"
+      },
+      {
+        "z1e6": "-1250000",
+        "expected": "105650"
+      },
+      {
+        "z1e6": "-1000000",
+        "expected": "158655"
+      },
+      {
+        "z1e6": "-967176",
+        "expected": "166728"
+      },
+      {
+        "z1e6": "-958696",
+        "expected": "168856"
+      },
+      {
+        "z1e6": "-917655",
+        "expected": "179400"
+      },
+      {
+        "z1e6": "-750000",
+        "expected": "226627"
+      },
+      {
+        "z1e6": "-674490",
+        "expected": "250000"
+      },
+      {
+        "z1e6": "-500000",
+        "expected": "308538"
+      },
+      {
+        "z1e6": "-250000",
+        "expected": "401294"
+      },
+      {
+        "z1e6": "-249506",
+        "expected": "401485"
+      },
+      {
+        "z1e6": "-100000",
+        "expected": "460172"
+      },
+      {
+        "z1e6": "-1",
+        "expected": "500000"
+      },
+      {
+        "z1e6": "0",
+        "expected": "500000"
+      },
+      {
+        "z1e6": "1",
+        "expected": "500000"
+      },
+      {
+        "z1e6": "85744",
+        "expected": "534165"
+      },
+      {
+        "z1e6": "100000",
+        "expected": "539828"
+      },
+      {
+        "z1e6": "250000",
+        "expected": "598706"
+      },
+      {
+        "z1e6": "500000",
+        "expected": "691462"
+      },
+      {
+        "z1e6": "674490",
+        "expected": "750000"
+      },
+      {
+        "z1e6": "744269",
+        "expected": "771643"
+      },
+      {
+        "z1e6": "750000",
+        "expected": "773373"
+      },
+      {
+        "z1e6": "1000000",
+        "expected": "841345"
+      },
+      {
+        "z1e6": "1250000",
+        "expected": "894350"
+      },
+      {
+        "z1e6": "1264854",
+        "expected": "897038"
+      },
+      {
+        "z1e6": "1281552",
+        "expected": "900000"
+      },
+      {
+        "z1e6": "1309637",
+        "expected": "904841"
+      },
+      {
+        "z1e6": "1478694",
+        "expected": "930389"
+      },
+      {
+        "z1e6": "1500000",
+        "expected": "933193"
+      },
+      {
+        "z1e6": "1577979",
+        "expected": "942715"
+      },
+      {
+        "z1e6": "1644854",
+        "expected": "950000"
+      },
+      {
+        "z1e6": "1725698",
+        "expected": "957799"
+      },
+      {
+        "z1e6": "1750000",
+        "expected": "959941"
+      },
+      {
+        "z1e6": "1959964",
+        "expected": "975000"
+      },
+      {
+        "z1e6": "2000000",
+        "expected": "977250"
+      },
+      {
+        "z1e6": "2250000",
+        "expected": "987776"
+      },
+      {
+        "z1e6": "2326348",
+        "expected": "990000"
+      },
+      {
+        "z1e6": "2500000",
+        "expected": "993790"
+      },
+      {
+        "z1e6": "2575829",
+        "expected": "995000"
+      },
+      {
+        "z1e6": "2616019",
+        "expected": "995552"
+      },
+      {
+        "z1e6": "2750000",
+        "expected": "997020"
+      },
+      {
+        "z1e6": "2938254",
+        "expected": "998350"
+      },
+      {
+        "z1e6": "3000000",
+        "expected": "998650"
+      },
+      {
+        "z1e6": "3090232",
+        "expected": "999000"
+      },
+      {
+        "z1e6": "3250000",
+        "expected": "999423"
+      },
+      {
+        "z1e6": "3316432",
+        "expected": "999544"
+      },
+      {
+        "z1e6": "3500000",
+        "expected": "999767"
+      },
+      {
+        "z1e6": "3701623",
+        "expected": "999893"
+      },
+      {
+        "z1e6": "3750000",
+        "expected": "999912"
+      },
+      {
+        "z1e6": "4000000",
+        "expected": "999968"
+      },
+      {
+        "z1e6": "4244780",
+        "expected": "999989"
+      },
+      {
+        "z1e6": "4250000",
+        "expected": "999989"
+      },
+      {
+        "z1e6": "4500000",
+        "expected": "999997"
+      },
+      {
+        "z1e6": "4750000",
+        "expected": "999999"
+      },
+      {
+        "z1e6": "5000000",
+        "expected": "1000000"
+      },
+      {
+        "z1e6": "5250000",
+        "expected": "1000000"
+      },
+      {
+        "z1e6": "5500000",
+        "expected": "1000000"
+      },
+      {
+        "z1e6": "5750000",
+        "expected": "1000000"
+      },
+      {
+        "z1e6": "6000000",
+        "expected": "1000000"
+      },
+      {
+        "z1e6": "7999999",
+        "expected": "1000000"
+      },
+      {
+        "z1e6": "8000000",
+        "expected": "1000000"
+      },
+      {
+        "z1e6": "10000000",
+        "expected": "1000000"
+      },
+      {
+        "z1e6": "9223372036854775807",
+        "expected": "1000000",
+        "note": "i64 extreme saturates"
+      },
+      {
+        "z1e6": "-9223372036854775808",
+        "expected": "0",
+        "note": "i64 extreme saturates"
+      }
+    ],
+    "pmYesProbability1e6": [
+      {
+        "lZero": "28147497671065600",
+        "reserveYes": "281474976710656000",
+        "reserveNo": "281474976710656000",
+        "endTs": "86400",
+        "lastAccrualTs": "0",
+        "expected": "500000",
+        "note": "balanced reserves -> 0.5"
+      },
+      {
+        "lZero": "28147497671065600",
+        "reserveYes": "281474976710656000",
+        "reserveNo": "1970324836974592000",
+        "endTs": "3600",
+        "lastAccrualTs": "0",
+        "expected": "841345",
+        "note": "z = 1 (dt perfect square)"
+      },
+      {
+        "lZero": "28147497671065600",
+        "reserveYes": "1970324836974592000",
+        "reserveNo": "281474976710656000",
+        "endTs": "3600",
+        "lastAccrualTs": "0",
+        "expected": "158655",
+        "note": "z = -1"
+      },
+      {
+        "lZero": "281474976710656",
+        "reserveYes": "0",
+        "reserveNo": "8444249301319680",
+        "endTs": "3600",
+        "lastAccrualTs": "0",
+        "expected": "691462",
+        "note": "z = 0.5"
+      },
+      {
+        "lZero": "140737488355328",
+        "reserveYes": "2814749767106560",
+        "reserveNo": "0",
+        "endTs": "1000100",
+        "lastAccrualTs": "100",
+        "expected": "492022",
+        "note": "uses last_accrual_ts, not now"
+      },
+      {
+        "lZero": "3474808587493055109",
+        "reserveYes": "844424930131969",
+        "reserveNo": "277815802013417527",
+        "endTs": "1800000123",
+        "lastAccrualTs": "1799913723",
+        "expected": "500108",
+        "note": "non-square dt, odd raw bits"
+      },
+      {
+        "lZero": "281474976710656",
+        "reserveYes": "0",
+        "reserveNo": "281474976710656000000",
+        "endTs": "100",
+        "lastAccrualTs": "0",
+        "expected": "999900",
+        "note": "z > 8 -> clamp 999900"
+      },
+      {
+        "lZero": "281474976710656",
+        "reserveYes": "281474976710656000000",
+        "reserveNo": "0",
+        "endTs": "100",
+        "lastAccrualTs": "0",
+        "expected": "100",
+        "note": "z < -8 -> clamp 100"
+      },
+      {
+        "lZero": "281474976710656",
+        "reserveYes": "0",
+        "reserveNo": "1046805438386929",
+        "endTs": "1",
+        "lastAccrualTs": "0",
+        "expected": "999900",
+        "note": "z ~ 3.719 -> ~0.9999 clamp boundary"
+      },
+      {
+        "lZero": "0",
+        "reserveYes": "281474976710656",
+        "reserveNo": "281474976710656",
+        "endTs": "100",
+        "lastAccrualTs": "0",
+        "expected": null,
+        "note": "l_zero 0 -> None"
+      },
+      {
+        "lZero": "281474976710656",
+        "reserveYes": "281474976710656",
+        "reserveNo": "281474976710656",
+        "endTs": "100",
+        "lastAccrualTs": "100",
+        "expected": null,
+        "note": "end_ts == last_accrual_ts -> None"
+      },
+      {
+        "lZero": "281474976710656",
+        "reserveYes": "281474976710656",
+        "reserveNo": "281474976710656",
+        "endTs": "100",
+        "lastAccrualTs": "200",
+        "expected": null,
+        "note": "end_ts < last_accrual_ts -> None"
+      },
+      {
+        "lZero": "1329227995784915872903807060280344576",
+        "reserveYes": "281474976710656",
+        "reserveNo": "562949953421312",
+        "endTs": "1000000",
+        "lastAccrualTs": "0",
+        "expected": null,
+        "note": "l_zero * sqrt overflows u128 -> None"
+      },
+      {
+        "lZero": "1",
+        "reserveYes": "0",
+        "reserveNo": "340282366920938463463374607431768211455",
+        "endTs": "1",
+        "lastAccrualTs": "0",
+        "expected": "999900",
+        "note": "huge ratio saturates"
+      },
+      {
+        "lZero": "281474976710656",
+        "reserveYes": "1407374883553280",
+        "reserveNo": "1407374883553281",
+        "endTs": "9223372036854775807",
+        "lastAccrualTs": "-9223372036854775808",
+        "expected": "500000",
+        "note": "i64 extremes in dt"
+      }
+    ],
+    "i80f48ToProb1e6": [
+      {
+        "raw": "0",
+        "expected": "0"
+      },
+      {
+        "raw": "1",
+        "expected": "0"
+      },
+      {
+        "raw": "140737488355328",
+        "expected": "500000"
+      },
+      {
+        "raw": "93824992236885",
+        "expected": "333333"
+      },
+      {
+        "raw": "84442493013196",
+        "expected": "299999"
+      },
+      {
+        "raw": "281474976710655",
+        "expected": "999999"
+      },
+      {
+        "raw": "281474976710656",
+        "expected": "1000000"
+      },
+      {
+        "raw": "281474976710657",
+        "expected": null
+      },
+      {
+        "raw": "340282366920938463463374607431768211455",
+        "expected": null
+      }
+    ]
+  }
+}

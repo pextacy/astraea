@@ -1,0 +1,1508 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/gen-golden.ts (expected values from packages/core, cross-checked against independent references)",
+  "description": "Position math (math::position / packages/core/src/position.ts), PLAN 4.1.",
+  "encoding": "Integers are base-10 strings; array indices are numbers; expected null = Rust None / TS FixedPointError or null. Side LONG|SHORT, AdlRule QUEUE|PRO_RATA_RISK, keys = 64 lowercase hex chars of the pubkey bytes.",
+  "scales": {
+    "price": "1000000",
+    "quote": "1000000",
+    "base": "1000000",
+    "probability": "1000000",
+    "bps": "10000",
+    "funding": "1000000",
+    "i80f48One": "281474976710656"
+  },
+  "rustFns": {
+    "notional": "math::position::notional(size, price) -> Option<u128>",
+    "unrealizedPnl": "math::position::unrealized_pnl(side, size, entry_price, mark_price) -> Option<i128>",
+    "fundingOwed": "math::position::funding_owed(side, size, last_funding_index, current_funding_index) -> Option<i128>",
+    "equity": "math::position::equity(margin, pnl, funding_owed) -> Option<i128>",
+    "maintenanceMargin": "math::position::maintenance_margin(size, mark_price, mm_bps) -> Option<u128>",
+    "initialMargin": "math::position::initial_margin(size, price, im_bps) -> Option<u128>",
+    "isLiquidatable": "math::position::is_liquidatable(equity, maintenance) -> bool",
+    "bankruptcyPrice": "math::position::bankruptcy_price(side, size, entry_price, margin, funding_owed) -> Option<u64>",
+    "leverage1e6": "math::position::leverage_1e6(notional, equity) -> Option<u128>",
+    "newEntryPrice": "math::position::new_entry_price(side, old_size, old_entry, add_size, price) -> Option<u64>; LONG rounds up, SHORT down",
+    "realizedPnlOnReduce": "math::position::realized_pnl_on_reduce(side, reduce_size, entry_price, price) -> Option<i128>",
+    "lifecycle": "composite scenario (see note): equity/maintenance/liquidation along a price path",
+    "oiSkewPpm": "math::position::oi_skew_ppm(oi_long, oi_short) -> Option<i128>; truncated toward zero",
+    "fundingIndexDelta": "math::position::funding_index_delta(price, oi_long, oi_short, dt) -> Option<i128>; 0 when dt <= 0",
+    "fundingAccrual": "composite: Market::accrue_funding over a sequence of events (see note)"
+  },
+  "pendingParity": [],
+  "vectors": {
+    "notional": [
+      {
+        "size": "0",
+        "price": "150000000",
+        "expected": "0",
+        "note": "flat"
+      },
+      {
+        "size": "1000000",
+        "price": "150000000",
+        "expected": "150000000",
+        "note": "1 SOL @150"
+      },
+      {
+        "size": "2500000",
+        "price": "151234567",
+        "expected": "378086417"
+      },
+      {
+        "size": "1",
+        "price": "1",
+        "expected": "0",
+        "note": "dust floors to 0"
+      },
+      {
+        "size": "1",
+        "price": "999999",
+        "expected": "0"
+      },
+      {
+        "size": "333333",
+        "price": "3000001",
+        "expected": "999999"
+      },
+      {
+        "size": "18446744073709551615",
+        "price": "18446744073709551615",
+        "expected": "340282366920938463426481119284349",
+        "note": "max"
+      }
+    ],
+    "unrealizedPnl": [
+      {
+        "side": "LONG",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "markPrice": "165000000",
+        "expected": "15000000",
+        "note": "+10%"
+      },
+      {
+        "side": "LONG",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "markPrice": "135000000",
+        "expected": "-15000000",
+        "note": "-10%"
+      },
+      {
+        "side": "LONG",
+        "size": "2000000",
+        "entryPrice": "100000000",
+        "markPrice": "100000000",
+        "expected": "0",
+        "note": "unchanged"
+      },
+      {
+        "side": "LONG",
+        "size": "1",
+        "entryPrice": "100000000",
+        "markPrice": "99999999",
+        "expected": "-1",
+        "note": "-1e-12 floors to -1"
+      },
+      {
+        "side": "LONG",
+        "size": "1",
+        "entryPrice": "100000000",
+        "markPrice": "100000001",
+        "expected": "0",
+        "note": "+1e-12 floors to 0"
+      },
+      {
+        "side": "LONG",
+        "size": "333333",
+        "entryPrice": "150000000",
+        "markPrice": "149999997",
+        "expected": "-1"
+      },
+      {
+        "side": "LONG",
+        "size": "0",
+        "entryPrice": "150000000",
+        "markPrice": "1",
+        "expected": "0",
+        "note": "flat"
+      },
+      {
+        "side": "LONG",
+        "size": "5000000",
+        "entryPrice": "1",
+        "markPrice": "18446744073709551615",
+        "expected": "92233720368547758070",
+        "note": "huge gain"
+      },
+      {
+        "side": "LONG",
+        "size": "18446744073709551615",
+        "entryPrice": "18446744073709551615",
+        "markPrice": "0",
+        "expected": null,
+        "note": "max loss"
+      },
+      {
+        "side": "SHORT",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "markPrice": "165000000",
+        "expected": "-15000000",
+        "note": "+10%"
+      },
+      {
+        "side": "SHORT",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "markPrice": "135000000",
+        "expected": "15000000",
+        "note": "-10%"
+      },
+      {
+        "side": "SHORT",
+        "size": "2000000",
+        "entryPrice": "100000000",
+        "markPrice": "100000000",
+        "expected": "0",
+        "note": "unchanged"
+      },
+      {
+        "side": "SHORT",
+        "size": "1",
+        "entryPrice": "100000000",
+        "markPrice": "99999999",
+        "expected": "0",
+        "note": "-1e-12 floors to -1"
+      },
+      {
+        "side": "SHORT",
+        "size": "1",
+        "entryPrice": "100000000",
+        "markPrice": "100000001",
+        "expected": "-1",
+        "note": "+1e-12 floors to 0"
+      },
+      {
+        "side": "SHORT",
+        "size": "333333",
+        "entryPrice": "150000000",
+        "markPrice": "149999997",
+        "expected": "0"
+      },
+      {
+        "side": "SHORT",
+        "size": "0",
+        "entryPrice": "150000000",
+        "markPrice": "1",
+        "expected": "0",
+        "note": "flat"
+      },
+      {
+        "side": "SHORT",
+        "size": "5000000",
+        "entryPrice": "1",
+        "markPrice": "18446744073709551615",
+        "expected": "-92233720368547758070",
+        "note": "huge gain"
+      },
+      {
+        "side": "SHORT",
+        "size": "18446744073709551615",
+        "entryPrice": "18446744073709551615",
+        "markPrice": "0",
+        "expected": null,
+        "note": "max loss"
+      }
+    ],
+    "realizedPnlOnReduce": [
+      {
+        "side": "LONG",
+        "reduceSize": "1000000",
+        "entryPrice": "150000000",
+        "price": "165000000",
+        "expected": "15000000",
+        "note": "+10%"
+      },
+      {
+        "side": "LONG",
+        "reduceSize": "1000000",
+        "entryPrice": "150000000",
+        "price": "135000000",
+        "expected": "-15000000",
+        "note": "-10%"
+      },
+      {
+        "side": "LONG",
+        "reduceSize": "2000000",
+        "entryPrice": "100000000",
+        "price": "100000000",
+        "expected": "0",
+        "note": "unchanged"
+      },
+      {
+        "side": "LONG",
+        "reduceSize": "1",
+        "entryPrice": "100000000",
+        "price": "99999999",
+        "expected": "-1",
+        "note": "-1e-12 floors to -1"
+      },
+      {
+        "side": "LONG",
+        "reduceSize": "1",
+        "entryPrice": "100000000",
+        "price": "100000001",
+        "expected": "0",
+        "note": "+1e-12 floors to 0"
+      },
+      {
+        "side": "LONG",
+        "reduceSize": "333333",
+        "entryPrice": "150000000",
+        "price": "149999997",
+        "expected": "-1"
+      },
+      {
+        "side": "LONG",
+        "reduceSize": "0",
+        "entryPrice": "150000000",
+        "price": "1",
+        "expected": "0",
+        "note": "flat"
+      },
+      {
+        "side": "LONG",
+        "reduceSize": "5000000",
+        "entryPrice": "1",
+        "price": "18446744073709551615",
+        "expected": "92233720368547758070",
+        "note": "huge gain"
+      },
+      {
+        "side": "LONG",
+        "reduceSize": "18446744073709551615",
+        "entryPrice": "18446744073709551615",
+        "price": "0",
+        "expected": null,
+        "note": "max loss"
+      },
+      {
+        "side": "SHORT",
+        "reduceSize": "1000000",
+        "entryPrice": "150000000",
+        "price": "165000000",
+        "expected": "-15000000",
+        "note": "+10%"
+      },
+      {
+        "side": "SHORT",
+        "reduceSize": "1000000",
+        "entryPrice": "150000000",
+        "price": "135000000",
+        "expected": "15000000",
+        "note": "-10%"
+      },
+      {
+        "side": "SHORT",
+        "reduceSize": "2000000",
+        "entryPrice": "100000000",
+        "price": "100000000",
+        "expected": "0",
+        "note": "unchanged"
+      },
+      {
+        "side": "SHORT",
+        "reduceSize": "1",
+        "entryPrice": "100000000",
+        "price": "99999999",
+        "expected": "0",
+        "note": "-1e-12 floors to -1"
+      },
+      {
+        "side": "SHORT",
+        "reduceSize": "1",
+        "entryPrice": "100000000",
+        "price": "100000001",
+        "expected": "-1",
+        "note": "+1e-12 floors to 0"
+      },
+      {
+        "side": "SHORT",
+        "reduceSize": "333333",
+        "entryPrice": "150000000",
+        "price": "149999997",
+        "expected": "0"
+      },
+      {
+        "side": "SHORT",
+        "reduceSize": "0",
+        "entryPrice": "150000000",
+        "price": "1",
+        "expected": "0",
+        "note": "flat"
+      },
+      {
+        "side": "SHORT",
+        "reduceSize": "5000000",
+        "entryPrice": "1",
+        "price": "18446744073709551615",
+        "expected": "-92233720368547758070",
+        "note": "huge gain"
+      },
+      {
+        "side": "SHORT",
+        "reduceSize": "18446744073709551615",
+        "entryPrice": "18446744073709551615",
+        "price": "0",
+        "expected": null,
+        "note": "max loss"
+      }
+    ],
+    "fundingOwed": [
+      {
+        "side": "LONG",
+        "size": "1000000",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "1000",
+        "expected": "1000",
+        "note": "index +0.001 per unit"
+      },
+      {
+        "side": "LONG",
+        "size": "1000000",
+        "lastFundingIndex": "1000",
+        "currentFundingIndex": "0",
+        "expected": "-1000",
+        "note": "index falls"
+      },
+      {
+        "side": "LONG",
+        "size": "3",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "1",
+        "expected": "1",
+        "note": "3e-12 ceil 1 for long, ceil(-3e-12)=0 for short"
+      },
+      {
+        "side": "LONG",
+        "size": "1500000",
+        "lastFundingIndex": "-500",
+        "currentFundingIndex": "250",
+        "expected": "1125"
+      },
+      {
+        "side": "LONG",
+        "size": "7777777",
+        "lastFundingIndex": "123456",
+        "currentFundingIndex": "123456",
+        "expected": "0",
+        "note": "no change"
+      },
+      {
+        "side": "LONG",
+        "size": "0",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "1000000",
+        "expected": "0",
+        "note": "flat"
+      },
+      {
+        "side": "LONG",
+        "size": "18446744073709551615",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "9223372036854775808",
+        "expected": "170141183460469231722463931679030",
+        "note": "size*delta = (2^64-1)*2^63 fits i128"
+      },
+      {
+        "side": "LONG",
+        "size": "18446744073709551615",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "18446744073709551616",
+        "expected": null,
+        "note": "overflow"
+      },
+      {
+        "side": "LONG",
+        "size": "1",
+        "lastFundingIndex": "-170141183460469231731687303715884105728",
+        "currentFundingIndex": "170141183460469231731687303715884105727",
+        "expected": null,
+        "note": "delta overflows i128"
+      },
+      {
+        "side": "SHORT",
+        "size": "1000000",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "1000",
+        "expected": "-1000",
+        "note": "index +0.001 per unit"
+      },
+      {
+        "side": "SHORT",
+        "size": "1000000",
+        "lastFundingIndex": "1000",
+        "currentFundingIndex": "0",
+        "expected": "1000",
+        "note": "index falls"
+      },
+      {
+        "side": "SHORT",
+        "size": "3",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "1",
+        "expected": "0",
+        "note": "3e-12 ceil 1 for long, ceil(-3e-12)=0 for short"
+      },
+      {
+        "side": "SHORT",
+        "size": "1500000",
+        "lastFundingIndex": "-500",
+        "currentFundingIndex": "250",
+        "expected": "-1125"
+      },
+      {
+        "side": "SHORT",
+        "size": "7777777",
+        "lastFundingIndex": "123456",
+        "currentFundingIndex": "123456",
+        "expected": "0",
+        "note": "no change"
+      },
+      {
+        "side": "SHORT",
+        "size": "0",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "1000000",
+        "expected": "0",
+        "note": "flat"
+      },
+      {
+        "side": "SHORT",
+        "size": "18446744073709551615",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "9223372036854775808",
+        "expected": "-170141183460469231722463931679029",
+        "note": "size*delta = (2^64-1)*2^63 fits i128"
+      },
+      {
+        "side": "SHORT",
+        "size": "18446744073709551615",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "18446744073709551616",
+        "expected": null,
+        "note": "overflow"
+      },
+      {
+        "side": "SHORT",
+        "size": "1",
+        "lastFundingIndex": "-170141183460469231731687303715884105728",
+        "currentFundingIndex": "170141183460469231731687303715884105727",
+        "expected": null,
+        "note": "delta overflows i128"
+      },
+      {
+        "side": "SHORT",
+        "size": "1",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "-170141183460469231731687303715884105728",
+        "expected": null,
+        "note": "-(i128::MIN) overflows"
+      }
+    ],
+    "equity": [
+      {
+        "margin": "100000000",
+        "pnl": "15000000",
+        "fundingOwed": "1000",
+        "expected": "114999000"
+      },
+      {
+        "margin": "100000000",
+        "pnl": "-150000000",
+        "fundingOwed": "0",
+        "expected": "-50000000",
+        "note": "negative equity"
+      },
+      {
+        "margin": "0",
+        "pnl": "0",
+        "fundingOwed": "-5",
+        "expected": "5",
+        "note": "funding received"
+      },
+      {
+        "margin": "18446744073709551615",
+        "pnl": "170141183460469231713240559642174554112",
+        "fundingOwed": "0",
+        "expected": "170141183460469231731687303715884105727",
+        "note": "max fits"
+      },
+      {
+        "margin": "18446744073709551615",
+        "pnl": "170141183460469231713240559642174554113",
+        "fundingOwed": "0",
+        "expected": null,
+        "note": "overflow"
+      },
+      {
+        "margin": "0",
+        "pnl": "-170141183460469231731687303715884105728",
+        "fundingOwed": "1",
+        "expected": null,
+        "note": "underflow"
+      }
+    ],
+    "maintenanceMargin": [
+      {
+        "size": "1000000",
+        "markPrice": "150000000",
+        "mmBps": "500",
+        "expected": "7500000",
+        "note": "5% of 150 = 7.5"
+      },
+      {
+        "size": "1000000",
+        "markPrice": "150000000",
+        "mmBps": "800",
+        "expected": "12000000",
+        "note": "base + max add-on"
+      },
+      {
+        "size": "1",
+        "markPrice": "1",
+        "mmBps": "1",
+        "expected": "1",
+        "note": "ceil to 1"
+      },
+      {
+        "size": "0",
+        "markPrice": "150000000",
+        "mmBps": "500",
+        "expected": "0",
+        "note": "flat"
+      },
+      {
+        "size": "3333333",
+        "markPrice": "149999999",
+        "mmBps": "525",
+        "expected": "26249998"
+      },
+      {
+        "size": "10000000000",
+        "markPrice": "60000000000",
+        "mmBps": "1000",
+        "expected": "60000000000000"
+      },
+      {
+        "size": "18446744073709551615",
+        "markPrice": "18446744073709551615",
+        "mmBps": "1",
+        "expected": "34028236692093846342648111929",
+        "note": "max product * 1 fits"
+      },
+      {
+        "size": "18446744073709551615",
+        "markPrice": "18446744073709551615",
+        "mmBps": "2",
+        "expected": null,
+        "note": "overflow"
+      }
+    ],
+    "initialMargin": [
+      {
+        "size": "1000000",
+        "price": "150000000",
+        "imBps": "500",
+        "expected": "7500000",
+        "note": "5% of 150 = 7.5"
+      },
+      {
+        "size": "1000000",
+        "price": "150000000",
+        "imBps": "800",
+        "expected": "12000000",
+        "note": "base + max add-on"
+      },
+      {
+        "size": "1",
+        "price": "1",
+        "imBps": "1",
+        "expected": "1",
+        "note": "ceil to 1"
+      },
+      {
+        "size": "0",
+        "price": "150000000",
+        "imBps": "500",
+        "expected": "0",
+        "note": "flat"
+      },
+      {
+        "size": "3333333",
+        "price": "149999999",
+        "imBps": "525",
+        "expected": "26249998"
+      },
+      {
+        "size": "10000000000",
+        "price": "60000000000",
+        "imBps": "1000",
+        "expected": "60000000000000"
+      },
+      {
+        "size": "18446744073709551615",
+        "price": "18446744073709551615",
+        "imBps": "1",
+        "expected": "34028236692093846342648111929",
+        "note": "max product * 1 fits"
+      },
+      {
+        "size": "18446744073709551615",
+        "price": "18446744073709551615",
+        "imBps": "2",
+        "expected": null,
+        "note": "overflow"
+      }
+    ],
+    "isLiquidatable": [
+      {
+        "equity": "7500000",
+        "maintenance": "7500000",
+        "expected": false,
+        "note": "equal -> not liquidatable"
+      },
+      {
+        "equity": "7499999",
+        "maintenance": "7500000",
+        "expected": true
+      },
+      {
+        "equity": "7500001",
+        "maintenance": "7500000",
+        "expected": false
+      },
+      {
+        "equity": "0",
+        "maintenance": "0",
+        "expected": false
+      },
+      {
+        "equity": "-1",
+        "maintenance": "0",
+        "expected": true,
+        "note": "negative equity"
+      },
+      {
+        "equity": "-170141183460469231731687303715884105728",
+        "maintenance": "340282366920938463463374607431768211455",
+        "expected": true
+      },
+      {
+        "equity": "170141183460469231731687303715884105727",
+        "maintenance": "340282366920938463463374607431768211455",
+        "expected": true
+      },
+      {
+        "equity": "0",
+        "maintenance": "1",
+        "expected": true
+      }
+    ],
+    "bankruptcyPrice": [
+      {
+        "side": "LONG",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "15000000",
+        "fundingOwed": "0",
+        "expected": "135000000",
+        "note": "10x"
+      },
+      {
+        "side": "LONG",
+        "size": "3000000",
+        "entryPrice": "150000000",
+        "margin": "10000000",
+        "fundingOwed": "0",
+        "expected": "146666666",
+        "note": "rounding"
+      },
+      {
+        "side": "LONG",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "15000000",
+        "fundingOwed": "2000000",
+        "expected": "137000000",
+        "note": "funding owed shrinks cushion"
+      },
+      {
+        "side": "LONG",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "15000000",
+        "fundingOwed": "-2000000",
+        "expected": "133000000",
+        "note": "funding received"
+      },
+      {
+        "side": "LONG",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "200000000",
+        "fundingOwed": "0",
+        "expected": "0",
+        "note": "overcollateralised long -> 0"
+      },
+      {
+        "side": "LONG",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "0",
+        "fundingOwed": "1000000",
+        "expected": "151000000",
+        "note": "already under water"
+      },
+      {
+        "side": "LONG",
+        "size": "0",
+        "entryPrice": "150000000",
+        "margin": "15000000",
+        "fundingOwed": "0",
+        "expected": null,
+        "note": "size 0 -> None"
+      },
+      {
+        "side": "LONG",
+        "size": "1",
+        "entryPrice": "18446744073709551615",
+        "margin": "18446744073709551615",
+        "fundingOwed": "0",
+        "expected": "0",
+        "note": "short result exceeds u64 -> None"
+      },
+      {
+        "side": "SHORT",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "15000000",
+        "fundingOwed": "0",
+        "expected": "165000000",
+        "note": "10x"
+      },
+      {
+        "side": "SHORT",
+        "size": "3000000",
+        "entryPrice": "150000000",
+        "margin": "10000000",
+        "fundingOwed": "0",
+        "expected": "153333333",
+        "note": "rounding"
+      },
+      {
+        "side": "SHORT",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "15000000",
+        "fundingOwed": "2000000",
+        "expected": "163000000",
+        "note": "funding owed shrinks cushion"
+      },
+      {
+        "side": "SHORT",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "15000000",
+        "fundingOwed": "-2000000",
+        "expected": "167000000",
+        "note": "funding received"
+      },
+      {
+        "side": "SHORT",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "200000000",
+        "fundingOwed": "0",
+        "expected": "350000000",
+        "note": "overcollateralised long -> 0"
+      },
+      {
+        "side": "SHORT",
+        "size": "1000000",
+        "entryPrice": "150000000",
+        "margin": "0",
+        "fundingOwed": "1000000",
+        "expected": "149000000",
+        "note": "already under water"
+      },
+      {
+        "side": "SHORT",
+        "size": "0",
+        "entryPrice": "150000000",
+        "margin": "15000000",
+        "fundingOwed": "0",
+        "expected": null,
+        "note": "size 0 -> None"
+      },
+      {
+        "side": "SHORT",
+        "size": "1",
+        "entryPrice": "18446744073709551615",
+        "margin": "18446744073709551615",
+        "fundingOwed": "0",
+        "expected": null,
+        "note": "short result exceeds u64 -> None"
+      }
+    ],
+    "leverage1e6": [
+      {
+        "notional": "150000000",
+        "equity": "15000000",
+        "expected": "10000000",
+        "note": "10x"
+      },
+      {
+        "notional": "150000000",
+        "equity": "0",
+        "expected": "150000000000000",
+        "note": "equity 0 treated as 1"
+      },
+      {
+        "notional": "150000000",
+        "equity": "-5",
+        "expected": "150000000000000",
+        "note": "negative equity treated as 1"
+      },
+      {
+        "notional": "1",
+        "equity": "3",
+        "expected": "333333"
+      },
+      {
+        "notional": "0",
+        "equity": "1000000",
+        "expected": "0"
+      },
+      {
+        "notional": "340282366920938463463374607431768",
+        "equity": "1",
+        "expected": "340282366920938463463374607431768000000",
+        "note": "max fits"
+      },
+      {
+        "notional": "340282366920938463463374607431769",
+        "equity": "1",
+        "expected": null,
+        "note": "overflow"
+      }
+    ],
+    "newEntryPrice": [
+      {
+        "side": "LONG",
+        "oldSize": "1000000",
+        "oldEntry": "150000000",
+        "addSize": "1000000",
+        "price": "160000000",
+        "expected": "155000000"
+      },
+      {
+        "side": "LONG",
+        "oldSize": "1000000",
+        "oldEntry": "150000000",
+        "addSize": "2000000",
+        "price": "151000001",
+        "expected": "150666668",
+        "note": "inexact: LONG ceil, SHORT floor"
+      },
+      {
+        "side": "LONG",
+        "oldSize": "3",
+        "oldEntry": "100",
+        "addSize": "3",
+        "price": "101",
+        "expected": "101",
+        "note": "half unit: LONG ceil, SHORT floor"
+      },
+      {
+        "side": "LONG",
+        "oldSize": "0",
+        "oldEntry": "0",
+        "addSize": "5000000",
+        "price": "99000000",
+        "expected": "99000000",
+        "note": "open from flat"
+      },
+      {
+        "side": "LONG",
+        "oldSize": "3",
+        "oldEntry": "1",
+        "addSize": "0",
+        "price": "0",
+        "expected": "1",
+        "note": "no add"
+      },
+      {
+        "side": "LONG",
+        "oldSize": "0",
+        "oldEntry": "0",
+        "addSize": "0",
+        "price": "0",
+        "expected": null,
+        "note": "total size 0 -> None"
+      },
+      {
+        "side": "LONG",
+        "oldSize": "18446744073709551615",
+        "oldEntry": "18446744073709551615",
+        "addSize": "18446744073709551615",
+        "price": "18446744073709551615",
+        "expected": null,
+        "note": "weighted sum overflows u128 -> None"
+      },
+      {
+        "side": "SHORT",
+        "oldSize": "1000000",
+        "oldEntry": "150000000",
+        "addSize": "1000000",
+        "price": "160000000",
+        "expected": "155000000"
+      },
+      {
+        "side": "SHORT",
+        "oldSize": "1000000",
+        "oldEntry": "150000000",
+        "addSize": "2000000",
+        "price": "151000001",
+        "expected": "150666667",
+        "note": "inexact: LONG ceil, SHORT floor"
+      },
+      {
+        "side": "SHORT",
+        "oldSize": "3",
+        "oldEntry": "100",
+        "addSize": "3",
+        "price": "101",
+        "expected": "100",
+        "note": "half unit: LONG ceil, SHORT floor"
+      },
+      {
+        "side": "SHORT",
+        "oldSize": "0",
+        "oldEntry": "0",
+        "addSize": "5000000",
+        "price": "99000000",
+        "expected": "99000000",
+        "note": "open from flat"
+      },
+      {
+        "side": "SHORT",
+        "oldSize": "3",
+        "oldEntry": "1",
+        "addSize": "0",
+        "price": "0",
+        "expected": "1",
+        "note": "no add"
+      },
+      {
+        "side": "SHORT",
+        "oldSize": "0",
+        "oldEntry": "0",
+        "addSize": "0",
+        "price": "0",
+        "expected": null,
+        "note": "total size 0 -> None"
+      },
+      {
+        "side": "SHORT",
+        "oldSize": "18446744073709551615",
+        "oldEntry": "18446744073709551615",
+        "addSize": "18446744073709551615",
+        "price": "18446744073709551615",
+        "expected": null,
+        "note": "weighted sum overflows u128 -> None"
+      }
+    ],
+    "lifecycle": [
+      {
+        "side": "LONG",
+        "size": "2000000",
+        "entryPrice": "150000000",
+        "margin": "30000000",
+        "mmBaseBps": "500",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "1500",
+        "bankruptcyPrice": "135001500",
+        "expected": [
+          {
+            "markPrice": "150000000",
+            "mmAddonBps": "0",
+            "pnl": "0",
+            "fundingOwed": "3000",
+            "equity": "29997000",
+            "maintenance": "15000000",
+            "liquidatable": false,
+            "leverage1e6": "10001000"
+          },
+          {
+            "markPrice": "145000000",
+            "mmAddonBps": "0",
+            "pnl": "-10000000",
+            "fundingOwed": "3000",
+            "equity": "19997000",
+            "maintenance": "14500000",
+            "liquidatable": false,
+            "leverage1e6": "14502175"
+          },
+          {
+            "markPrice": "140000000",
+            "mmAddonBps": "25",
+            "pnl": "-20000000",
+            "fundingOwed": "3000",
+            "equity": "9997000",
+            "maintenance": "14700000",
+            "liquidatable": true,
+            "leverage1e6": "28008402"
+          },
+          {
+            "markPrice": "137000000",
+            "mmAddonBps": "50",
+            "pnl": "-26000000",
+            "fundingOwed": "3000",
+            "equity": "3997000",
+            "maintenance": "15070000",
+            "liquidatable": true,
+            "leverage1e6": "68551413"
+          },
+          {
+            "markPrice": "136000000",
+            "mmAddonBps": "75",
+            "pnl": "-28000000",
+            "fundingOwed": "3000",
+            "equity": "1997000",
+            "maintenance": "15640000",
+            "liquidatable": true,
+            "leverage1e6": "136204306"
+          },
+          {
+            "markPrice": "135500000",
+            "mmAddonBps": "100",
+            "pnl": "-29000000",
+            "fundingOwed": "3000",
+            "equity": "997000",
+            "maintenance": "16260000",
+            "liquidatable": true,
+            "leverage1e6": "271815446"
+          },
+          {
+            "markPrice": "130000000",
+            "mmAddonBps": "100",
+            "pnl": "-40000000",
+            "fundingOwed": "3000",
+            "equity": "-10003000",
+            "maintenance": "15600000",
+            "liquidatable": true,
+            "leverage1e6": "260000000000000"
+          }
+        ],
+        "note": "expected[i] = per-step {markPrice, mmAddonBps, pnl, fundingOwed, equity, maintenance(base+addon), liquidatable, leverage1e6}"
+      },
+      {
+        "side": "SHORT",
+        "size": "2000000",
+        "entryPrice": "150000000",
+        "margin": "30000000",
+        "mmBaseBps": "500",
+        "lastFundingIndex": "0",
+        "currentFundingIndex": "-1500",
+        "bankruptcyPrice": "164998500",
+        "expected": [
+          {
+            "markPrice": "150000000",
+            "mmAddonBps": "0",
+            "pnl": "0",
+            "fundingOwed": "3000",
+            "equity": "29997000",
+            "maintenance": "15000000",
+            "liquidatable": false,
+            "leverage1e6": "10001000"
+          },
+          {
+            "markPrice": "155000000",
+            "mmAddonBps": "0",
+            "pnl": "-10000000",
+            "fundingOwed": "3000",
+            "equity": "19997000",
+            "maintenance": "15500000",
+            "liquidatable": false,
+            "leverage1e6": "15502325"
+          },
+          {
+            "markPrice": "160000000",
+            "mmAddonBps": "25",
+            "pnl": "-20000000",
+            "fundingOwed": "3000",
+            "equity": "9997000",
+            "maintenance": "16800000",
+            "liquidatable": true,
+            "leverage1e6": "32009602"
+          },
+          {
+            "markPrice": "163000000",
+            "mmAddonBps": "50",
+            "pnl": "-26000000",
+            "fundingOwed": "3000",
+            "equity": "3997000",
+            "maintenance": "17930000",
+            "liquidatable": true,
+            "leverage1e6": "81561170"
+          },
+          {
+            "markPrice": "164000000",
+            "mmAddonBps": "75",
+            "pnl": "-28000000",
+            "fundingOwed": "3000",
+            "equity": "1997000",
+            "maintenance": "18860000",
+            "liquidatable": true,
+            "leverage1e6": "164246369"
+          },
+          {
+            "markPrice": "164500000",
+            "mmAddonBps": "100",
+            "pnl": "-29000000",
+            "fundingOwed": "3000",
+            "equity": "997000",
+            "maintenance": "19740000",
+            "liquidatable": true,
+            "leverage1e6": "329989969"
+          },
+          {
+            "markPrice": "170000000",
+            "mmAddonBps": "100",
+            "pnl": "-40000000",
+            "fundingOwed": "3000",
+            "equity": "-10003000",
+            "maintenance": "20400000",
+            "liquidatable": true,
+            "leverage1e6": "340000000000000"
+          }
+        ],
+        "note": "expected[i] = per-step {markPrice, mmAddonBps, pnl, fundingOwed, equity, maintenance(base+addon), liquidatable, leverage1e6}"
+      }
+    ],
+    "oiSkewPpm": [
+      {
+        "oiLong": "0",
+        "oiShort": "0",
+        "expected": "0",
+        "note": "no open interest"
+      },
+      {
+        "oiLong": "1000000",
+        "oiShort": "0",
+        "expected": "1000000",
+        "note": "all long"
+      },
+      {
+        "oiLong": "0",
+        "oiShort": "1000000",
+        "expected": "-1000000",
+        "note": "all short"
+      },
+      {
+        "oiLong": "3000000",
+        "oiShort": "1000000",
+        "expected": "500000",
+        "note": "+50%"
+      },
+      {
+        "oiLong": "1",
+        "oiShort": "2",
+        "expected": "-333333",
+        "note": "-1/3 truncates toward zero"
+      },
+      {
+        "oiLong": "2",
+        "oiShort": "1",
+        "expected": "333333",
+        "note": "+1/3 truncates toward zero"
+      },
+      {
+        "oiLong": "18446744073709551615",
+        "oiShort": "18446744073709551615",
+        "expected": "0",
+        "note": "balanced at max"
+      },
+      {
+        "oiLong": "18446744073709551615",
+        "oiShort": "0",
+        "expected": "1000000",
+        "note": "max long"
+      },
+      {
+        "oiLong": "7",
+        "oiShort": "18446744073709551615",
+        "expected": "-999999",
+        "note": "tiny long vs max short"
+      }
+    ],
+    "fundingIndexDelta": [
+      {
+        "price": "100000000",
+        "oiLong": "1",
+        "oiShort": "0",
+        "dt": "3600",
+        "expected": "10000",
+        "note": "all long, 1 h at $100: 1 bps of price"
+      },
+      {
+        "price": "100000000",
+        "oiLong": "0",
+        "oiShort": "1",
+        "dt": "3600",
+        "expected": "-10000",
+        "note": "all short: negative"
+      },
+      {
+        "price": "150000000",
+        "oiLong": "3000000",
+        "oiShort": "1000000",
+        "dt": "60",
+        "expected": "125",
+        "note": "+50% skew, 1 min"
+      },
+      {
+        "price": "150000000",
+        "oiLong": "1000000",
+        "oiShort": "1000000",
+        "dt": "86400",
+        "expected": "0",
+        "note": "balanced: 0"
+      },
+      {
+        "price": "150000000",
+        "oiLong": "1",
+        "oiShort": "0",
+        "dt": "0",
+        "expected": "0",
+        "note": "dt = 0"
+      },
+      {
+        "price": "150000000",
+        "oiLong": "1",
+        "oiShort": "0",
+        "dt": "-5",
+        "expected": "0",
+        "note": "dt < 0 (clock went back): 0"
+      },
+      {
+        "price": "1",
+        "oiLong": "1",
+        "oiShort": "0",
+        "dt": "1",
+        "expected": "0",
+        "note": "dust truncates to 0"
+      },
+      {
+        "price": "1",
+        "oiLong": "0",
+        "oiShort": "1",
+        "dt": "1",
+        "expected": "0",
+        "note": "negative dust truncates toward zero"
+      },
+      {
+        "price": "18446744073709551615",
+        "oiLong": "1",
+        "oiShort": "0",
+        "dt": "1000000",
+        "expected": "512409557603043100",
+        "note": "max price, ~11.6 days: fits i128"
+      },
+      {
+        "price": "18446744073709551615",
+        "oiLong": "1",
+        "oiShort": "0",
+        "dt": "9223372036854775807",
+        "expected": null,
+        "note": "max price and dt: i128 overflow"
+      },
+      {
+        "price": "0",
+        "oiLong": "1",
+        "oiShort": "0",
+        "dt": "3600",
+        "expected": "0",
+        "note": "price 0"
+      }
+    ],
+    "fundingAccrual": [
+      {
+        "startIndex": "0",
+        "startTs": "0",
+        "events": [
+          {
+            "ts": "1000",
+            "price": "150000000",
+            "oiLong": "2000000",
+            "oiShort": "0"
+          },
+          {
+            "ts": "1600",
+            "price": "151000000",
+            "oiLong": "2000000",
+            "oiShort": "1000000"
+          },
+          {
+            "ts": "1600",
+            "price": "151000000",
+            "oiLong": "2000000",
+            "oiShort": "3000000"
+          },
+          {
+            "ts": "5200",
+            "price": "149250000",
+            "oiLong": "2000000",
+            "oiShort": "3000000"
+          },
+          {
+            "ts": "5100",
+            "price": "149000000",
+            "oiLong": "1000000",
+            "oiShort": "3000000"
+          },
+          {
+            "ts": "91600",
+            "price": "120000000",
+            "oiLong": "0",
+            "oiShort": "0"
+          },
+          {
+            "ts": "95200",
+            "price": "120000000",
+            "oiLong": "3000000",
+            "oiShort": "1000000"
+          },
+          {
+            "ts": "95205",
+            "price": "10000000",
+            "oiLong": "3000000",
+            "oiShort": "1000000"
+          },
+          {
+            "ts": "95210",
+            "price": "10000000",
+            "oiLong": "3000000",
+            "oiShort": "1000000"
+          },
+          {
+            "ts": "95211",
+            "price": "1",
+            "oiLong": "3000000",
+            "oiShort": "1000000"
+          },
+          {
+            "ts": "95300",
+            "price": "1",
+            "oiLong": "3000000",
+            "oiShort": "1000000"
+          }
+        ],
+        "expected": [
+          {
+            "ts": "1000",
+            "price": "150000000",
+            "oiLong": "2000000",
+            "oiShort": "0",
+            "fundingIndex": "0",
+            "lastFundingTs": "1000"
+          },
+          {
+            "ts": "1600",
+            "price": "151000000",
+            "oiLong": "2000000",
+            "oiShort": "1000000",
+            "fundingIndex": "2516",
+            "lastFundingTs": "1600"
+          },
+          {
+            "ts": "1600",
+            "price": "151000000",
+            "oiLong": "2000000",
+            "oiShort": "3000000",
+            "fundingIndex": "2516",
+            "lastFundingTs": "1600"
+          },
+          {
+            "ts": "5200",
+            "price": "149250000",
+            "oiLong": "2000000",
+            "oiShort": "3000000",
+            "fundingIndex": "-469",
+            "lastFundingTs": "5200"
+          },
+          {
+            "ts": "5100",
+            "price": "149000000",
+            "oiLong": "1000000",
+            "oiShort": "3000000",
+            "fundingIndex": "-469",
+            "lastFundingTs": "5200"
+          },
+          {
+            "ts": "91600",
+            "price": "120000000",
+            "oiLong": "0",
+            "oiShort": "0",
+            "fundingIndex": "-144469",
+            "lastFundingTs": "91600"
+          },
+          {
+            "ts": "95200",
+            "price": "120000000",
+            "oiLong": "3000000",
+            "oiShort": "1000000",
+            "fundingIndex": "-144469",
+            "lastFundingTs": "95200"
+          },
+          {
+            "ts": "95205",
+            "price": "10000000",
+            "oiLong": "3000000",
+            "oiShort": "1000000",
+            "fundingIndex": "-144469",
+            "lastFundingTs": "95200"
+          },
+          {
+            "ts": "95210",
+            "price": "10000000",
+            "oiLong": "3000000",
+            "oiShort": "1000000",
+            "fundingIndex": "-144468",
+            "lastFundingTs": "95210"
+          },
+          {
+            "ts": "95211",
+            "price": "1",
+            "oiLong": "3000000",
+            "oiShort": "1000000",
+            "fundingIndex": "-144468",
+            "lastFundingTs": "95210"
+          },
+          {
+            "ts": "95300",
+            "price": "1",
+            "oiLong": "3000000",
+            "oiShort": "1000000",
+            "fundingIndex": "-144468",
+            "lastFundingTs": "95300"
+          }
+        ],
+        "note": "expected[i] = {ts, price, oiLong, oiShort, fundingIndex, lastFundingTs} after event i (accrue with the previous OI, then set the event's OI; a skewed delta that truncates to 0 keeps lastFundingTs while dt < 60)"
+      }
+    ]
+  }
+}

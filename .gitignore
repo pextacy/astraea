@@ -1,0 +1,21 @@
+# build outputs
+target
+.anchor
+node_modules
+.next
+dist
+out
+*.tsbuildinfo
+next-env.d.ts
+test-ledger
+.surfpool
+**/*.rs.bk
+.DS_Store
+
+# secrets: never commit keys or env files
+keys/
+*.keypair.json
+.env
+.env.*
+.vercel
+*.log
