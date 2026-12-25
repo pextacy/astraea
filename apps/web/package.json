@@ -19,6 +19,7 @@
     "@solana/wallet-adapter-react": "^0.15.40",
     "@solana/wallet-adapter-react-ui": "^0.9.40",
     "@solana/web3.js": "^1.98.4",
+    "@vercel/analytics": "^2.0.1",
     "next": "^15.5.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

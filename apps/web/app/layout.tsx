@@ -9,6 +9,7 @@ import { CommandPalette, Toasts } from "@/components/Shell";
 import { Chrome } from "@/components/Chrome";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import Link from "next/link";
+import { Analytics } from "@vercel/analytics/next";
 
 // Applies the saved theme before first paint (no flash of the wrong theme).
 const THEME_SCRIPT = `try{var s=JSON.parse(localStorage.getItem("astraea.settings")||"{}");if(s.theme==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </Chrome>
           <ServiceWorker />
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
